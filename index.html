@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600&display=swap">
+<style>
+/* Layout: одна колонка как Telegram Mini App, карточки уроков, нижнее меню из 4 вкладок */
+:root{
+  --bg:#F3ECE3; --card:#FFFFFF; --ink:#2E2B28; --muted:#7D746C;
+  --sage:#3F5A4C; --sage-2:#A8B5A0; --rose:#C99A92; --blush:#E8CFC8;
+  --line:#E6DCD0; --on-sage:#FFFFFF; --shadow:0 1px 2px rgba(46,43,40,.05),0 6px 20px rgba(46,43,40,.06);
+  --head:'Aileron','Manrope',system-ui,sans-serif;
+  --body:'Manrope',system-ui,sans-serif;
+  --serif:'Cormorant Garamond',Georgia,serif;
+}
+:root{color-scheme:light}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+main{flex:1;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 110px;display:flex;flex-direction:column;gap:16px}
+.demo{font-size:12px;color:var(--muted);text-align:center;background:var(--blush);border-radius:10px;padding:6px 10px}
+h1,h2,h3{font-family:var(--head);font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.hello{display:flex;flex-direction:column;gap:10px}
+.hello h1{font-size:24px;color:var(--sage)}
+.hello p{margin:0;color:var(--muted)}
+.prog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage-2);border-radius:99px;transition:width .4s}
+.cont{display:flex;flex-direction:column;gap:8px}
+.cont h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15;letter-spacing:0}
+.cont .next{color:var(--muted);font-size:14px}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:99px;padding:14px 28px;background:var(--sage);color:var(--on-sage);align-self:flex-end;margin-top:6px}
+.btn.ghost{background:transparent;color:var(--sage);border:1.5px solid var(--sage)}
+.btn:focus-visible,.lesson:focus-visible,.tab:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.module{display:flex;flex-direction:column;gap:10px}
+.mhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chip{font-size:12px;color:var(--rose);border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 12px;font-weight:600}
+.mhead h3{font-family:var(--serif);font-weight:600;font-size:22px;flex:1;min-width:0}
+.mhead small{color:var(--muted);font-size:12px}
+.lesson{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.lesson.current{border-color:var(--sage-2);box-shadow:0 0 0 1px var(--sage-2)}
+.num{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:18px;font-weight:600;border:1px solid var(--line);color:var(--ink)}
+.done .num{background:var(--sage-2);border-color:var(--sage-2);color:var(--on-sage)}
+.lt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.lt b{font-weight:700;font-size:15px;line-height:1.3}
+.st{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.done .st{color:var(--sage)}
+.current .st{color:var(--rose)}
+.arrow{color:var(--muted);font-size:20px}
+.offer{background:var(--sage);color:var(--on-sage);border:0}
+.offer h2{font-family:var(--serif);font-weight:600;font-size:24px}
+.offer p{margin:6px 0 0;opacity:.9}
+.offer .btn{background:var(--bg);color:var(--sage)}
+/* урок */
+.back{appearance:none;background:none;border:0;color:var(--sage);font:inherit;font-weight:700;cursor:pointer;padding:4px 0;align-self:flex-start}
+.video iframe{width:100%;height:100%;border:0;border-radius:22px;display:block}
+.video:has(iframe){padding:0;background:#000}
+.video{box-sizing:border-box;aspect-ratio:16/9;max-width:100%;border-radius:22px;background:linear-gradient(160deg,var(--blush),var(--sage-2));display:grid;place-items:center;color:var(--ink);text-align:center;padding:20px;font-weight:600;align-self:center;width:100%}
+.video a{color:inherit}
+.play{width:64px;height:64px;border-radius:50%;background:var(--card);display:grid;place-items:center;margin:0 auto 10px;font-size:22px;color:var(--sage)}
+.lesson-text{font-size:16px;line-height:1.6;margin:0}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.mat{display:flex;gap:12px;align-items:center;background:var(--card);border:1px dashed var(--rose);border-radius:16px;padding:14px;text-decoration:none;color:inherit}
+.mat .ic{width:36px;height:36px;border-radius:10px;background:var(--blush);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--ink)}
+.mat > span:last-child{flex:1;min-width:0}
+.mat .ic{flex:0 0 36px}
+.mat em{font-style:normal;display:block;color:var(--muted);font-size:12px}
+.row{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+/* нижнее меню */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));display:flex;justify-content:center}
+nav .in{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+.tab{appearance:none;background:none;border:0;font:inherit;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;cursor:pointer;border-radius:12px}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+.tab.on{color:var(--sage);font-weight:700}
+.list{display:flex;flex-direction:column;gap:10px}
+.empty{color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+</head><body>
+<div class="app">
+  <main id="view"></main>
+  <nav><div class="in">
+    <button class="tab on" data-tab="lessons" id="t-lessons"><svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h16M4 18h10"/></svg>Уроки</button>
+    <button class="tab" data-tab="materials" id="t-materials"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Материалы</button>
+    <button class="tab" data-tab="curator" id="t-curator"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg>Куратор</button>
+    <button class="tab" data-tab="more" id="t-more"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Ещё</button>
+  </div></nav>
+</div>
+
+<script>
+/* Данные приходят из Google Таблицы при каждом открытии кабинета */
+function boot(DATA){
+const SETTINGS=DATA.settings, L=DATA.lessons, MATS=DATA.mats, KEY="lk_done_"+DATA.course;
+let done=new Set();
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(s))done=new Set(s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}};
+const view=document.getElementById("view");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nextLesson=()=>L.find(l=>!done.has(l.n));
+const modName=m=>DATA.unit==="week"?"Неделя "+m:"День "+m;
+
+function lessonsView(){
+  const nx=nextLesson(), pct=Math.round(done.size/L.length*100);
+  let h=`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><h1>${esc(SETTINGS.title)}</h1><p>${esc(SETTINGS.hello)}</p>
+  <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div>${done.size} из ${L.length}</div></section>`;
+  if(nx) h+=`<section class="card cont"><span class="eyebrow">Продолжить</span><h2>${esc(nx.title)}</h2><span class="next">${modName(nx.m)} · ${esc(nx.mod)}${nx.dur?" · "+esc(nx.dur):""}</span><button class="btn" id="go-next" data-n="${nx.n}">Продолжить</button></section>`;
+  const mods=[...new Set(L.map(l=>l.m))];
+  for(const m of mods){
+    const ls=L.filter(l=>l.m===m);
+    h+=`<section class="module"><div class="mhead"><span class="chip">${modName(m)}</span><h3>${esc(ls[0].mod)}</h3><small>${esc(ls[0].sub)}</small></div>`;
+    for(const l of ls){
+      const cls=done.has(l.n)?"done":(nx&&nx.n===l.n?"current":"");
+      const st=done.has(l.n)?"Пройдено ✓":(cls?"Продолжить":(l.dur||""));
+      h+=`<button class="lesson ${cls}" data-n="${l.n}" id="l-${l.n}"><span class="num">${l.n}</span><span class="lt"><b>${esc(l.title)}</b><span class="st">${esc(st)}</span></span><span class="arrow">›</span></button>`;
+    }
+    h+=`</section>`;
+  }
+  if(!nx) h+=offerCard();
+  return h;
+}
+function offerCard(){return `<section class="card offer"><span class="eyebrow" style="color:inherit;opacity:.8">Ты прошла курс</span><h2>Следующий шаг: «${esc(SETTINGS.offerTitle)}»</h2><p>${esc(SETTINGS.offerText||"")}</p><div class="row" style="margin-top:12px"><span></span>${SETTINGS.offerUrl?`<a class="btn" href="${esc(SETTINGS.offerUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Узнать подробнее</a>`:""}</div></section>`}
+function lessonView(n){
+  const l=L.find(x=>x.n===n), i=L.indexOf(l), nx=L[i+1];
+  const yt=(l.video.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1];
+  const vid=yt?`<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0&modestbranding=1&playsinline=1" title="${esc(l.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+    :l.video?`<a href="${esc(l.video)}" target="_blank" rel="noopener"><div class="play">▶</div>Смотреть видео в канале</a>`:`<div><div class="play">▶</div>Видео скоро появится</div>`;
+  const mat=l.matT?`<a class="mat" ${l.matU?`href="${esc(l.matU)}" target="_blank" rel="noopener"`:""}><span class="ic">${/pdf/i.test(l.matT)?"PDF":"↗"}</span><span>${esc(l.matT)}<em>${l.matU?"Открыть":"Ссылку добавит Лена"}</em></span></a>`:"";
+  return `<button class="back" id="back">‹ Все уроки</button>
+  <div class="meta"><span class="chip">${modName(l.m)}</span>${l.dur?`<span class="chip">${esc(l.dur)}</span>`:""}</div>
+  <h1 style="font-size:24px">${esc(l.title)}</h1>
+  <div class="video">${vid}</div>
+  <p class="lesson-text">${esc(l.text)}</p>${mat}
+  <div class="row"><button class="btn ${done.has(n)?"ghost":""}" id="done-btn" data-n="${n}">${done.has(n)?"Пройдено ✓":"Сделала"}</button>
+  ${nx?`<button class="btn ghost" id="next-btn" data-n="${nx.n}">Следующий урок ›</button>`:""}</div>`;
+}
+function materialsView(){
+  return `<h1 style="font-size:24px">Материалы</h1><p class="empty" style="margin:0">Всё, что можно скачать, в одном месте.</p><div class="list">`+
+  MATS.map(m=>`<a class="mat" ${m[2]?`href="${esc(m[2])}" target="_blank" rel="noopener"`:""}><span class="ic">PDF</span><span>${esc(m[0])}<em>${esc(m[1])}${m[2]?"":" · ссылку добавит Лена"}</em></span></a>`).join("")+`</div>`;
+}
+function curatorView(){return `<h1 style="font-size:24px">Куратор</h1><section class="card"><p style="margin:0 0 12px">Вопрос по технике или самочувствию? Напиши, ответим в течение дня.</p>${SETTINGS.curator?`<a class="btn" href="${esc(SETTINGS.curator)}" target="_blank" rel="noopener" style="text-decoration:none">Написать куратору</a>`:`<p class="empty" style="margin:0">Скоро здесь появится кнопка чата.</p>`}</section>`}
+function moreView(){return `<h1 style="font-size:24px">Ещё</h1><section class="card"><p style="margin:0 0 6px"><b>Твой прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на твоём телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}`}
+
+let tab="lessons";
+function render(html){view.innerHTML=html;window.scrollTo(0,0)}
+function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  render(t==="lessons"?lessonsView():t==="materials"?materialsView():t==="curator"?curatorView():moreView())}
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a[href^='https://t.me/']");
+  if(a&&window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openTelegramLink){e.preventDefault();try{Telegram.WebApp.openTelegramLink(a.href)}catch(err){location.href=a.href}return}
+  const t=e.target.closest(".tab"); if(t) return show(t.dataset.tab);
+  const ls=e.target.closest(".lesson,#go-next,#next-btn"); if(ls) return render(lessonView(+ls.dataset.n));
+  if(e.target.closest("#back")) return show("lessons");
+  const d=e.target.closest("#done-btn"); if(d){const n=+d.dataset.n;done.has(n)?done.delete(n):done.add(n);save();return render(lessonView(n))}
+  if(e.target.closest("#reset")){done=new Set();save();return show("more")}
+  if(e.target.closest("#offer-btn")) return show("more");
+});
+show("lessons");
+}
+</script>
+<script>
+/* Кабинет: страница лежит на GitHub Pages, данные берёт из Google Таблицы через Apps Script */
+const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00_esYpdZ7ebXvatpkS26uQEeyfjiCxSbhd5plj-bQ/exec?src=data";
+(function(){
+  const q=new URLSearchParams(location.search), c=q.get("c")||"", t=q.get("t")||"";
+  const view=document.getElementById("view");
+  view.innerHTML='<p style="text-align:center;color:var(--muted);padding:60px 0">Загружаю уроки…</p>';
+  const fail=()=>{view.innerHTML='<section class="card" style="margin-top:24px"><h2>Доступ не найден</h2><p>Открой кабинет кнопкой в боте @Sila_kabinet_bot. Если оплатила, но кнопки нет, напиши боту почту из оплаты.</p></section>'};
+  fetch(API,{method:"POST",body:JSON.stringify({c:c,t:t})}).then(r=>r.json()).then(d=>{if(!d||d.error)return fail();boot(d)}).catch(fail);
+})();
+</script>
+
+<script>try{Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#F3ECE3");Telegram.WebApp.setBackgroundColor("#F3ECE3")}catch(e){}</script>
+</body></html>
