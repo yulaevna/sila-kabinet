@@ -115,6 +115,10 @@ nav .in{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(5,1
 .who small{color:var(--muted);font-size:12px}
 .who .days{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--sage);white-space:nowrap;text-align:right}
 .who .days.late{color:#9A5B4F}
+.dcard{display:flex;flex-direction:column;gap:10px;border-color:var(--sage-2)}
+.dcard h2{font-size:20px;color:var(--sage)}
+.dcard p{margin:0;color:var(--muted);font-size:14px}
+.dcard .row{justify-content:flex-start}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:9;max-width:90%}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -153,7 +157,10 @@ const wk=s=>Math.floor((dnum(s)+3)/7); // номер недели, неделя 
 const kg=w=>w?String(w).replace(".",",")+" кг":"свой вес";
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return n+" "+(m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c)};
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
-function init(DATA,u){U=u;EX=DATA.exercises||[];if(DATA.me){ME=DATA.me;setTok(ME.tok)}}
+let EXG=[];
+function init(DATA,u){U=u;EX=DATA.exercises||[];EXG=DATA.exGroups||EX.map(n=>[n,"Упражнения"]);if(DATA.me){ME=DATA.me;setTok(ME.tok)}}
+function summary(){return "Как твоя сила растёт со временем"}
+function startLog(){mode="log";draft={date:today(),ex:[{name:"",sets:[newSet()]}],e1:"",e2:"",note:""}}
 function show(){
   if(!ME) return U.render(loginView());
   if(mode==="log") return U.render(logView());
@@ -234,13 +241,17 @@ function lastOf(name){if(!list)return null;for(let i=list.length-1;i>=0;i--){con
 function newSet(){return {w:"",r:"",z:""}}
 function logView(){
   const e=U.esc, d=draft, mine=list?[...new Set([].concat(...list.map(w=>w.ex.map(x=>x.name))))]:[];
-  const opts=[...new Set(mine.concat(EX))].map(n=>`<option value="${e(n)}">`).join("");
+  const known=new Set(EXG.map(x=>x[0])), own=mine.filter(n=>!known.has(n)), groups=[...new Set(EXG.map(x=>x[1]))];
+  const sel=(x,i)=>`<select class="inp" data-sel="${i}"><option value="">Выбери упражнение</option>`+
+    (own.length?`<optgroup label="Мои упражнения">${own.map(n=>`<option ${x.name===n&&!x.custom?"selected":""}>${e(n)}</option>`).join("")}</optgroup>`:"")+
+    groups.map(g=>`<optgroup label="${e(g)}">${EXG.filter(y=>y[1]===g).map(y=>`<option ${x.name===y[0]&&!x.custom?"selected":""}>${e(y[0])}</option>`).join("")}</optgroup>`).join("")+
+    `<option value="__own" ${x.custom?"selected":""}>✏️ Своё упражнение…</option></select>`;
   let h=`<button class="back" id="d-cancel">‹ Назад</button><h1 style="font-size:24px">Новая тренировка</h1>
   <label class="fld">Дата<input class="inp" type="date" data-f="date" value="${e(d.date)}" max="${today()}"></label>
-  <p class="hint">Метод СИЛА: 3–6 повторов, в запасе 3–4. До отказа не нужно. «В запасе» значит, сколько ещё повторов ты могла бы сделать.</p><datalist id="exl">${opts}</datalist>`;
+  <p class="hint">Метод СИЛА: 3–6 повторов, в запасе 3–4. До отказа не нужно. «В запасе» значит, сколько ещё повторов ты могла бы сделать.</p>`;
   d.ex.forEach((x,i)=>{
     const l=x.name&&lastOf(x.name);
-    h+=`<section class="card exb"><label class="fld">Упражнение ${i+1}<input class="inp" list="exl" data-f="name" data-i="${i}" value="${e(x.name)}" placeholder="Начни писать или выбери"></label>
+    h+=`<section class="card exb"><label class="fld">Упражнение ${i+1}${sel(x,i)}</label>${x.custom?`<input class="inp" data-f="name" data-i="${i}" value="${e(x.name)}" placeholder="Название упражнения">`:""}
     ${l?`<span class="last">В прошлый раз: ${l.sets.map(s=>(s.w?String(s.w).replace(".",",")+"×":"")+s.r).join(", ")}</span>`:""}
     <div class="setrow"><span></span><span class="fld" style="font-size:12px">Вес, кг</span><span class="fld" style="font-size:12px">Повторы</span></div>`;
     x.sets.forEach((s,j)=>{h+=`<div class="setrow"><span class="n">${j+1}</span><input class="inp" inputmode="decimal" data-f="w" data-i="${i}" data-j="${j}" value="${e(s.w)}" placeholder="0 = свой вес"><input class="inp" inputmode="numeric" data-f="r" data-i="${i}" data-j="${j}" value="${e(s.r)}" placeholder="5">
@@ -274,7 +285,10 @@ function syncInputs(){
     if(f==="date")draft.date=el.value; else if(f==="note")draft.note=el.value; else if(f==="name")draft.ex[i].name=el.value.trim(); else draft.ex[i].sets[j][f]=el.value.trim();
   });
 }
-function input(e){if(mode==="log")syncInputs(); if(e.target.id==="p-q")q=e.target.value}
+function input(e){
+  const s=e.target.dataset&&e.target.dataset.sel;
+  if(s!==undefined&&mode==="log"){syncInputs();const x=draft.ex[+s],v=e.target.value;if(v==="__own"){x.custom=true;x.name=""}else{x.custom=false;x.name=v}return rerenderLog()}
+  if(mode==="log")syncInputs(); if(e.target.id==="p-q")q=e.target.value}
 function click(e){
   const g=s=>e.target.closest(s);
   let b;
@@ -310,7 +324,7 @@ function click(e){
   }
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="p-q"){q=e.target.value;people=null;show()}});
-return {init,show,click,input,tok};
+return {init,show,click,input,tok,summary,startLog};
 })();
 </script>
 <script>
@@ -329,6 +343,7 @@ function lessonsView(){
   const nx=nextLesson(), pct=Math.round(done.size/L.length*100);
   let h=`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><h1>${esc(SETTINGS.title)}</h1><p>${esc(SETTINGS.hello)}</p>
   <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div>${done.size} из ${L.length}</div></section>`;
+  h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывай вес и повторы после каждой тренировки и смотри, как растёт твоя сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;
   if(nx) h+=`<section class="card cont"><span class="eyebrow">Продолжить</span><h2>${esc(nx.title)}</h2><span class="next">${modName(nx.m)} · ${esc(nx.mod)}${nx.dur?" · "+esc(nx.dur):""}</span><button class="btn" id="go-next" data-n="${nx.n}">Продолжить</button></section>`;
   const mods=[...new Set(L.map(l=>l.m))];
   for(const m of mods){
@@ -380,11 +395,13 @@ document.addEventListener("click",e=>{
   const d=e.target.closest("#done-btn"); if(d){const n=+d.dataset.n;done.has(n)?done.delete(n):done.add(n);save();return render(lessonView(n))}
   if(e.target.closest("#reset")){done=new Set();save();return show("more")}
   if(e.target.closest("#offer-btn")) return show("more");
+  if(e.target.closest("#go-log")){Diary.startLog();return show("diary")}
+  if(e.target.closest("#go-diary")) return show("diary");
   if(tab==="diary") Diary.click(e);
 });
 document.addEventListener("input",e=>{if(tab==="diary")Diary.input(e)});
 Diary.init(DATA,{render,esc,view});
-show("lessons");
+show(QS.get("tab")==="diary"?"diary":"lessons");
 }
 </script>
 <script>
