@@ -115,12 +115,16 @@ nav .in{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(5,1
 .who small{color:var(--muted);font-size:12px}
 .who .days{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--sage);white-space:nowrap;text-align:right}
 .who .days.late{color:#9A5B4F}
-.dcard{display:flex;flex-direction:column;gap:10px;background:var(--sage);border:0;color:var(--on-sage)}
+.dcard{display:flex;flex-direction:column;gap:10px;background:#3A9130;border:0;color:var(--on-sage)}
 .dcard .eyebrow{color:var(--on-sage);opacity:.85}
 .dcard h2{font-size:20px;color:var(--on-sage)}
 .dcard p{margin:0;color:var(--on-sage);opacity:.9;font-size:14px}
 .dcard .row{justify-content:flex-start}
-.dcard .btn{background:var(--bg);color:var(--sage)}
+.dcard .btn{background:#fff;color:#3A9130}
+.cswitch{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 4px}
+.cswitch::-webkit-scrollbar{display:none}
+.cswitch a{flex:0 0 auto;text-decoration:none;font-size:13px;font-weight:600;color:var(--sage);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 12px;white-space:nowrap}
+.cswitch a.on{background:var(--sage);color:var(--on-sage);border-color:var(--sage)}
 .dcard .btn.ghost{background:transparent;color:var(--on-sage);border-color:var(--on-sage)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:9;max-width:90%}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -142,6 +146,9 @@ nav .in{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(5,1
 const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00_esYpdZ7ebXvatpkS26uQEeyfjiCxSbhd5plj-bQ/exec?src=data";
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
+/* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
+const VER="1202b";
+fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
 <script>
 /* ===== Дневник тренировок: запись подходов, прогресс по неделе/месяцу/всему времени, для Лены — участницы ===== */
@@ -346,6 +353,8 @@ function lessonsView(){
   const nx=nextLesson(), pct=Math.round(done.size/L.length*100);
   let h=`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><h1>${esc(SETTINGS.title)}</h1><p>${esc(SETTINGS.hello)}</p>
   <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div>${done.size} из ${L.length}</div></section>`;
+  const CS=DATA.courses||[];
+  if(CS.length>1) h=`<div class="cswitch">${CS.map(x=>`<a href="?c=${encodeURIComponent(x.c)}&t=${encodeURIComponent(x.t)}"${x.c===DATA.course?' class="on"':""}>${esc(x.name)}</a>`).join("")}</div>`+h;
   h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывай вес и повторы после каждой тренировки и смотри, как растёт твоя сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;
   if(nx) h+=`<section class="card cont"><span class="eyebrow">Продолжить</span><h2>${esc(nx.title)}</h2><span class="next">${modName(nx.m)} · ${esc(nx.mod)}${nx.dur?" · "+esc(nx.dur):""}</span><button class="btn" id="go-next" data-n="${nx.n}">Продолжить</button></section>`;
   const mods=[...new Set(L.map(l=>l.m))];
