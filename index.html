@@ -115,10 +115,13 @@ nav .in{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(5,1
 .who small{color:var(--muted);font-size:12px}
 .who .days{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--sage);white-space:nowrap;text-align:right}
 .who .days.late{color:#9A5B4F}
-.dcard{display:flex;flex-direction:column;gap:10px;border-color:var(--sage-2)}
-.dcard h2{font-size:20px;color:var(--sage)}
-.dcard p{margin:0;color:var(--muted);font-size:14px}
+.dcard{display:flex;flex-direction:column;gap:10px;background:var(--sage);border:0;color:var(--on-sage)}
+.dcard .eyebrow{color:var(--on-sage);opacity:.85}
+.dcard h2{font-size:20px;color:var(--on-sage)}
+.dcard p{margin:0;color:var(--on-sage);opacity:.9;font-size:14px}
 .dcard .row{justify-content:flex-start}
+.dcard .btn{background:var(--bg);color:var(--sage)}
+.dcard .btn.ghost{background:transparent;color:var(--on-sage);border-color:var(--on-sage)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:9;max-width:90%}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
