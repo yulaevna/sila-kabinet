@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600&display=swap">
+<style>
+/* Layout: одна колонка как Telegram Mini App, карточки уроков, нижнее меню из 4 вкладок */
+:root{
+  --bg:#F3ECE3; --card:#FFFFFF; --ink:#2E2B28; --muted:#7D746C;
+  --sage:#3F5A4C; --sage-2:#A8B5A0; --rose:#C99A92; --blush:#E8CFC8;
+  --line:#E6DCD0; --on-sage:#FFFFFF; --shadow:0 1px 2px rgba(46,43,40,.05),0 6px 20px rgba(46,43,40,.06);
+  --head:'Aileron','Manrope',system-ui,sans-serif;
+  --body:'Manrope',system-ui,sans-serif;
+  --serif:'Cormorant Garamond',Georgia,serif;
+}
+:root{color-scheme:light}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+main{flex:1;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 110px;display:flex;flex-direction:column;gap:16px}
+.demo{font-size:12px;color:var(--muted);text-align:center;background:var(--blush);border-radius:10px;padding:6px 10px}
+h1,h2,h3{font-family:var(--head);font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.hello{display:flex;flex-direction:column;gap:10px}
+.hello h1{font-size:24px;color:var(--sage)}
+.hello p{margin:0;color:var(--muted)}
+.prog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage-2);border-radius:99px;transition:width .4s}
+.cont{display:flex;flex-direction:column;gap:8px}
+.cont h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15;letter-spacing:0}
+.cont .next{color:var(--muted);font-size:14px}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:99px;padding:14px 28px;background:var(--sage);color:var(--on-sage);align-self:flex-end;margin-top:6px}
+.btn.ghost{background:transparent;color:var(--sage);border:1.5px solid var(--sage)}
+.btn:focus-visible,.lesson:focus-visible,.tab:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.module{display:flex;flex-direction:column;gap:10px}
+.mhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chip{font-size:12px;color:var(--rose);border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 12px;font-weight:600}
+.mhead h3{font-family:var(--serif);font-weight:600;font-size:22px;flex:1;min-width:0}
+.mhead small{color:var(--muted);font-size:12px}
+.lesson{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.lesson.current{border-color:var(--sage-2);box-shadow:0 0 0 1px var(--sage-2)}
+.num{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:18px;font-weight:600;border:1px solid var(--line);color:var(--ink)}
+.done .num{background:var(--sage-2);border-color:var(--sage-2);color:var(--on-sage)}
+.lt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.lt b{font-weight:700;font-size:15px;line-height:1.3}
+.st{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.done .st{color:var(--sage)}
+.current .st{color:var(--rose)}
+.arrow{color:var(--muted);font-size:20px}
+.offer{background:var(--sage);color:var(--on-sage);border:0}
+.offer h2{font-family:var(--serif);font-weight:600;font-size:24px}
+.offer p{margin:6px 0 0;opacity:.9}
+.offer .btn{background:var(--bg);color:var(--sage)}
+/* урок */
+.back{appearance:none;background:none;border:0;color:var(--sage);font:inherit;font-weight:700;cursor:pointer;padding:4px 0;align-self:flex-start}
+.video iframe{width:100%;height:100%;border:0;border-radius:22px;display:block}
+.video:has(iframe){padding:0;background:#000}
+.video{box-sizing:border-box;aspect-ratio:16/9;max-width:100%;border-radius:22px;background:linear-gradient(160deg,var(--blush),var(--sage-2));display:grid;place-items:center;color:var(--ink);text-align:center;padding:20px;font-weight:600;align-self:center;width:100%}
+.video a{color:inherit}
+.play{width:64px;height:64px;border-radius:50%;background:var(--card);display:grid;place-items:center;margin:0 auto 10px;font-size:22px;color:var(--sage)}
+.lesson-text{font-size:16px;line-height:1.6;margin:0}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.mat{display:flex;gap:12px;align-items:center;background:var(--card);border:1px dashed var(--rose);border-radius:16px;padding:14px;text-decoration:none;color:inherit}
+.mat .ic{width:36px;height:36px;border-radius:10px;background:var(--blush);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--ink)}
+.mat > span:last-child{flex:1;min-width:0}
+.mat .ic{flex:0 0 36px}
+.mat em{font-style:normal;display:block;color:var(--muted);font-size:12px}
+.row{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+/* нижнее меню */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));display:flex;justify-content:center}
+nav .in{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(5,1fr)}
+.tab{appearance:none;background:none;border:0;font:inherit;font-size:11px;line-height:1.15;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;cursor:pointer;border-radius:12px}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+.tab.on{color:var(--sage);font-weight:700}
+.list{display:flex;flex-direction:column;gap:10px}
+.empty{color:var(--muted);font-size:14px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px}
+.seg button{flex:1;appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--muted);padding:9px 6px;border-radius:99px;cursor:pointer}
+.seg button.on{background:var(--sage);color:var(--on-sage)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-family:var(--serif);font-size:28px;font-weight:600;color:var(--sage);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--muted);line-height:1.2;display:block;margin-top:4px}
+.exc h3{font-size:16px;font-family:var(--body);font-weight:700}
+.exc .sub{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.exc .sub b{color:var(--sage)}
+.chart{width:100%;height:auto;display:block}
+.chart .ln{fill:none;stroke:var(--sage);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chart .dt{fill:var(--card);stroke:var(--sage);stroke-width:2}
+.chart .lb{font:11px var(--body);fill:var(--muted)}
+.chart .gr{stroke:var(--line);stroke-width:1}
+.hist{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.hist:first-of-type{border-top:0;padding-top:0}
+.hist .d{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.hist p{margin:0;font-size:14px;color:var(--ink)}
+.hist small{color:var(--muted);font-size:12px}
+.link{appearance:none;border:0;background:none;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;padding:4px;text-decoration:underline}
+.link.warn{color:#9A5B4F;font-weight:700}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
+.inp{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;box-sizing:border-box;min-width:0}
+.inp:focus{outline:2px solid var(--sage-2);border-color:var(--sage-2)}
+.exb{display:flex;flex-direction:column;gap:10px}
+.setrow{display:grid;grid-template-columns:22px 1fr 1fr;gap:8px;align-items:center}
+.setrow .n{font-family:var(--serif);font-size:18px;color:var(--muted);text-align:center}
+.zrow{grid-column:2 / -1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.pill{appearance:none;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 11px;cursor:pointer;min-width:38px}
+.pill.on{background:var(--sage);border-color:var(--sage);color:var(--on-sage)}
+.hint{font-size:13px;color:var(--muted);background:var(--blush);border-radius:14px;padding:10px 12px;margin:0}
+.last{font-size:12px;color:var(--rose);font-weight:600}
+.btn.small{padding:9px 16px;font-size:14px;align-self:flex-start;margin:0}
+.who{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;width:100%;appearance:none;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer}
+.who b{display:block}
+.who small{color:var(--muted);font-size:12px}
+.who .days{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--sage);white-space:nowrap;text-align:right}
+.who .days.late{color:#9A5B4F}
+.dcard{display:flex;flex-direction:column;gap:10px;background:#3A9130;border:0;color:var(--on-sage)}
+.dcard .eyebrow{color:var(--on-sage);opacity:.85}
+.dcard h2{font-size:20px;color:var(--on-sage)}
+.dcard p{margin:0;color:var(--on-sage);opacity:.9;font-size:14px}
+.dcard .row{justify-content:flex-start}
+.dcard .btn{background:#fff;color:#3A9130}
+.cswitch{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 4px}
+.cswitch::-webkit-scrollbar{display:none}
+.cswitch a{flex:0 0 auto;text-decoration:none;font-size:13px;font-weight:600;color:var(--sage);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 12px;white-space:nowrap}
+.cswitch a.on{background:var(--sage);color:var(--on-sage);border-color:var(--sage)}
+.dcard .btn.ghost{background:transparent;color:var(--on-sage);border-color:var(--on-sage)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:9;max-width:90%}
+/* шапка: название курса + список «Другие курсы» */
+.topbar{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.topbar .tb-name{min-width:0;display:flex;flex-direction:column;gap:2px}
+.topbar h1{font-size:20px;color:var(--sage);line-height:1.2}
+.csel{flex:0 0 auto;appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;font-weight:700;color:var(--sage);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233F5A4C' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;border:1.5px solid var(--sage);border-radius:99px;padding:10px 36px 10px 16px;max-width:52%;cursor:pointer}
+.csel:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+/* трекер привычек */
+.habits{display:flex;flex-direction:column;gap:12px}
+.habits .row{align-items:baseline}
+.hsum{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.hday{appearance:none;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;overflow:hidden}
+.hday small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.hday b{font-size:15px;font-variant-numeric:tabular-nums}
+.hday i{position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:var(--sage-2)}
+.hday.on{border-color:var(--sage);box-shadow:0 0 0 1px var(--sage)}
+.hlist{display:flex;flex-direction:column;gap:8px}
+.habit{appearance:none;font:inherit;font-size:15px;color:var(--ink);text-align:left;display:flex;align-items:center;gap:12px;background:none;border:1px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer}
+.habit .box{flex:0 0 24px;height:24px;border-radius:8px;border:1.5px solid var(--sage-2);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--on-sage)}
+.habit.on .box{background:var(--sage);border-color:var(--sage)}
+.habit.on{color:var(--muted)}
+/* кнопки внизу кабинета */
+.footbtns{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.footbtns .btn{align-self:stretch;text-align:center;text-decoration:none;margin:0}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+</head><body>
+<div class="app">
+  <main id="view"></main>
+  <nav><div class="in">
+    <button class="tab on" data-tab="lessons" id="t-lessons"><svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h16M4 18h10"/></svg>Уроки</button>
+    <button class="tab" data-tab="diary" id="t-diary"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Дневник тренировок</button>
+    <button class="tab" data-tab="materials" id="t-materials"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Материалы</button>
+    <button class="tab" data-tab="curator" id="t-curator"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg>Куратор</button>
+    <button class="tab" data-tab="more" id="t-more"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Ещё</button>
+  </div></nav>
+</div>
+
+<script>
+const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00_esYpdZ7ebXvatpkS26uQEeyfjiCxSbhd5plj-bQ/exec?src=data";
+const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
+const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
+/* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
+const VER="1204a";
+fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
+</script>
+<script>
+/* ===== Дневник тренировок: запись подходов, прогресс по неделе/месяцу/всему времени, для Лены — участницы ===== */
+const Diary=(function(){
+const MKEY="lk_me";
+let ME=null, EX=[], list=null, per=30, mode="me", draft=null, who=null, whoList=null, people=null, q="", delAsk="", busy=false, U;
+const Z=["0–1","2","3–4","5+"];
+const tok=()=>{try{return localStorage.getItem(MKEY)||""}catch(e){return ""}};
+const setTok=v=>{try{v?localStorage.setItem(MKEY,v):localStorage.removeItem(MKEY)}catch(e){}};
+const api=(act,x)=>fetch(API,{method:"POST",body:JSON.stringify(Object.assign({act:act,c:C,t:T,init:INIT,me:tok()},x||{}))}).then(r=>r.json());
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const MON=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const fd=s=>{const p=String(s).split("-");return +p[2]+" "+MON[+p[1]-1]};
+const dnum=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
+const wk=s=>Math.floor((dnum(s)+3)/7); // номер недели, неделя с понедельника
+const kg=w=>w?String(w).replace(".",",")+" кг":"свой вес";
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return n+" "+(m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c)};
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+let EXG=[];
+function init(DATA,u){U=u;EX=DATA.exercises||[];EXG=DATA.exGroups||EX.map(n=>[n,"Упражнения"]);if(DATA.me){ME=DATA.me;setTok(ME.tok)}}
+function summary(){return "Как твоя сила растёт со временем"}
+function startLog(){mode="log";draft={date:today(),ex:[{name:"",sets:[newSet()]}],e1:"",e2:"",note:""}}
+function show(){
+  if(!ME) return U.render(loginView());
+  if(mode==="log") return U.render(logView());
+  if(mode==="people") return peopleView();
+  if(mode==="who") return U.render(progressView(whoList,true));
+  if(list===null){U.render(head()+'<p class="empty" style="text-align:center;padding:40px 0">Загружаю дневник…</p>');
+    api("mine").then(d=>{if(d.error){ME=null;setTok("");return show()}list=d.items||[];show()}).catch(()=>U.render(head()+'<p class="empty">Не получилось загрузить. Проверь интернет и открой ещё раз.</p>'));return}
+  U.render(progressView(list,false));
+}
+function head(){
+  let h=`<h1 style="font-size:24px">Дневник тренировок</h1>`;
+  if(ME&&ME.admin) h=`<div class="seg"><button data-mode="me" class="${mode!=="people"&&mode!=="who"?"on":""}">Мой дневник</button><button data-mode="people" class="${mode==="people"||mode==="who"?"on":""}">Участницы</button></div>`+(mode==="people"||mode==="who"?"":h);
+  return h;
+}
+function loginView(){
+  return `<h1 style="font-size:24px">Дневник тренировок</h1><section class="card" style="display:flex;flex-direction:column;gap:12px">
+  <p style="margin:0">Здесь ты записываешь тренировки и видишь свой прогресс: как растут веса, сколько тренировок за неделю и месяц.</p>
+  <p style="margin:0">Чтобы дневник был только твой, открой кабинет один раз так:</p>
+  <a class="btn" href="https://t.me/Sila_kabinet_bot?start=lk" target="_blank" rel="noopener" style="text-decoration:none;align-self:stretch;text-align:center">Я в Telegram: открыть через бота</a>
+  <p class="empty" style="margin:0">Бот пришлёт кнопку «Открыть кабинет». Дальше кабинет и дневник всегда будут в меню бота.</p>
+  </section><section class="card" style="display:flex;flex-direction:column;gap:10px">
+  <b>Я занимаюсь через ВКонтакте</b>
+  <label class="fld">Почта, которую указывала при оплате<input class="inp" id="vk-mail" type="email" inputmode="email" autocomplete="email" placeholder="name@mail.ru"></label>
+  <p class="empty" id="vk-err" style="margin:0"></p>
+  <button class="btn" id="vk-go">Открыть дневник</button></section>`;
+}
+/* ---------- прогресс ---------- */
+function best(w,name){let b=null;w.ex.filter(e=>e.name===name).forEach(e=>e.sets.forEach(s=>{if(!b||s.w>b.w||(s.w===b.w&&s.r>b.r))b=s}));return b}
+function streak(L){const ws=new Set(L.map(w=>wk(w.date)));let k=wk(today());if(!ws.has(k))k--;let n=0;while(ws.has(k)){n++;k--}return n}
+function chart(pts,useW){
+  if(pts.length<2) return "";
+  const W=320,H=110,pl=34,pr=10,pt=12,pb=22,vals=pts.map(p=>useW?p.w:p.r);
+  let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo=Math.max(0,lo-1);hi=hi+1}
+  const x0=dnum(pts[0].date),x1=Math.max(dnum(pts[pts.length-1].date),x0+1);
+  const X=d=>pl+(dnum(d)-x0)/(x1-x0)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  const line=pts.map((p,i)=>X(p.date).toFixed(1)+","+Y(vals[i]).toFixed(1)).join(" ");
+  const f=v=>String(Math.round(v*10)/10).replace(".",",");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="График прогресса"><line class="gr" x1="${pl}" x2="${W-pr}" y1="${Y(hi)}" y2="${Y(hi)}"/><line class="gr" x1="${pl}" x2="${W-pr}" y1="${Y(lo)}" y2="${Y(lo)}"/>
+  <text class="lb" x="${pl-6}" y="${Y(hi)+4}" text-anchor="end">${f(hi)}</text><text class="lb" x="${pl-6}" y="${Y(lo)+4}" text-anchor="end">${f(lo)}</text>
+  <text class="lb" x="${pl}" y="${H-4}">${fd(pts[0].date)}</text><text class="lb" x="${W-pr}" y="${H-4}" text-anchor="end">${fd(pts[pts.length-1].date)}</text>
+  <polyline class="ln" points="${line}"/>${pts.map((p,i)=>`<circle class="dt" cx="${X(p.date).toFixed(1)}" cy="${Y(vals[i]).toFixed(1)}" r="3.2"/>`).join("")}</svg>`;
+}
+function progressView(L,ro){
+  const e=U.esc, from=per?dnum(today())-per+1:-1e9, P=L.filter(w=>dnum(w.date)>=from);
+  const sets=P.reduce((a,w)=>a+w.ex.reduce((b,x)=>b+x.sets.length,0),0);
+  let h=head();
+  if(ro) h+=`<button class="back" id="d-back">‹ Все участницы</button><h1 style="font-size:24px">${e(who.name||"Участница")}</h1>${who.course?`<p class="empty" style="margin:-8px 0 0">${e(who.course)}${who.contact?" · "+e(who.contact):""}</p>`:""}`;
+  else h+=`<button class="btn" id="d-new" style="align-self:stretch">+ Записать тренировку</button>`;
+  if(!L.length) return h+`<section class="card"><p style="margin:0">${ro?"Она пока не записала ни одной тренировки.":"Здесь появится твой прогресс. Запиши первую тренировку: упражнения, вес, повторы. Это займёт минуту."}</p></section>`;
+  h+=`<div class="seg">${[[7,"Неделя"],[30,"Месяц"],[90,"3 месяца"],[0,"Всё"]].map(([d,t])=>`<button data-per="${d}" class="${per===d?"on":""}">${t}</button>`).join("")}</div>
+  <div class="stats"><div class="stat"><b>${P.length}</b><span>${plural(P.length,"тренировка","тренировки","тренировок").replace(/^\d+ /,"")}</span></div>
+  <div class="stat"><b>${sets}</b><span>${plural(sets,"подход","подхода","подходов").replace(/^\d+ /,"")}</span></div>
+  <div class="stat"><b>${streak(L)}</b><span>${plural(streak(L),"неделя","недели","недель").replace(/^\d+ /,"")} подряд</span></div></div>`;
+  const names=[...new Set([].concat(...P.map(w=>w.ex.map(x=>x.name))))];
+  names.sort((a,b)=>P.filter(w=>w.ex.some(x=>x.name===b)).length-P.filter(w=>w.ex.some(x=>x.name===a)).length);
+  if(names.length) h+=`<h2 style="font-size:18px">Как растут результаты</h2>`;
+  for(const n of names){
+    const pts=P.filter(w=>w.ex.some(x=>x.name===n)).map(w=>Object.assign({date:w.date},best(w,n)));
+    const all=L.filter(w=>w.ex.some(x=>x.name===n)).map(w=>best(w,n));
+    const useW=all.some(s=>s.w>0), a=pts[0], z=pts[pts.length-1];
+    const rec=all.reduce((m,s)=>!m||(useW?s.w>m.w||(s.w===m.w&&s.r>m.r):s.r>m.r)?s:m,null);
+    const fmt=s=>useW?kg(s.w)+" × "+s.r:s.r+" повт.";
+    const diff=useW?Math.round((z.w-a.w)*10)/10:z.r-a.r;
+    const dtext=pts.length<2?"Первая запись за период":diff>0?`<b>+${String(diff).replace(".",",")}${useW?" кг":" повт."}</b> за период`:diff<0?"Немного меньше, чем в начале периода. Это нормально: восстановление тоже часть силы":"Держишь уровень";
+    h+=`<section class="card exc"><h3>${e(n)}</h3><p class="sub">${pts.length>1?fmt(a)+" → "+fmt(z)+" · ":""}${dtext}<br>Рекорд: ${fmt(rec)}</p>${chart(pts,useW)}</section>`;
+  }
+  h+=`<h2 style="font-size:18px">Тренировки</h2><section class="card" style="display:flex;flex-direction:column;gap:12px">`;
+  P.slice().reverse().forEach(w=>{
+    h+=`<div class="hist"><div class="d"><span>${fd(w.date)}</span>${ro?"":`<button class="link ${delAsk===w.id?"warn":""}" data-del="${e(w.id)}">${delAsk===w.id?"Точно удалить?":"удалить"}</button>`}</div>`+
+    w.ex.map(x=>`<p><b>${e(x.name)}:</b> ${x.sets.map(s=>(s.w?String(s.w).replace(".",",")+"×":"")+s.r).join(", ")}${x.sets[0].z?` <small>(в запасе ${e(x.sets[x.sets.length-1].z)})</small>`:""}</p>`).join("")+
+    (w.e1||w.e2?`<small>Энергия: до ${w.e1||"—"}, после ${w.e2||"—"} из 5</small>`:"")+(w.note?`<small>${e(w.note)}</small>`:"")+`</div>`;
+  });
+  if(!P.length) h+=`<p class="empty" style="margin:0">За этот период тренировок нет.</p>`;
+  return h+`</section>`;
+}
+/* ---------- запись тренировки ---------- */
+function lastOf(name){if(!list)return null;for(let i=list.length-1;i>=0;i--){const x=list[i].ex.find(y=>y.name===name);if(x)return x}return null}
+function newSet(){return {w:"",r:"",z:""}}
+function logView(){
+  const e=U.esc, d=draft, mine=list?[...new Set([].concat(...list.map(w=>w.ex.map(x=>x.name))))]:[];
+  const known=new Set(EXG.map(x=>x[0])), own=mine.filter(n=>!known.has(n)), groups=[...new Set(EXG.map(x=>x[1]))];
+  const sel=(x,i)=>`<select class="inp" data-sel="${i}"><option value="">Выбери упражнение</option>`+
+    (own.length?`<optgroup label="Мои упражнения">${own.map(n=>`<option ${x.name===n&&!x.custom?"selected":""}>${e(n)}</option>`).join("")}</optgroup>`:"")+
+    groups.map(g=>`<optgroup label="${e(g)}">${EXG.filter(y=>y[1]===g).map(y=>`<option ${x.name===y[0]&&!x.custom?"selected":""}>${e(y[0])}</option>`).join("")}</optgroup>`).join("")+
+    `<option value="__own" ${x.custom?"selected":""}>✏️ Своё упражнение…</option></select>`;
+  let h=`<button class="back" id="d-cancel">‹ Назад</button><h1 style="font-size:24px">Новая тренировка</h1>
+  <label class="fld">Дата<input class="inp" type="date" data-f="date" value="${e(d.date)}" max="${today()}"></label>
+  <p class="hint">Метод СИЛА: 3–6 повторов, в запасе 3–4. До отказа не нужно. «В запасе» значит, сколько ещё повторов ты могла бы сделать.</p>`;
+  d.ex.forEach((x,i)=>{
+    const l=x.name&&lastOf(x.name);
+    h+=`<section class="card exb"><label class="fld">Упражнение ${i+1}${sel(x,i)}</label>${x.custom?`<input class="inp" data-f="name" data-i="${i}" value="${e(x.name)}" placeholder="Название упражнения">`:""}
+    ${l?`<span class="last">В прошлый раз: ${l.sets.map(s=>(s.w?String(s.w).replace(".",",")+"×":"")+s.r).join(", ")}</span>`:""}
+    <div class="setrow"><span></span><span class="fld" style="font-size:12px">Вес, кг</span><span class="fld" style="font-size:12px">Повторы</span></div>`;
+    x.sets.forEach((s,j)=>{h+=`<div class="setrow"><span class="n">${j+1}</span><input class="inp" inputmode="decimal" data-f="w" data-i="${i}" data-j="${j}" value="${e(s.w)}" placeholder="0 = свой вес"><input class="inp" inputmode="numeric" data-f="r" data-i="${i}" data-j="${j}" value="${e(s.r)}" placeholder="5">
+      <div class="zrow">в запасе: ${Z.map(z=>`<button class="pill ${s.z===z?"on":""}" data-z="${z}" data-i="${i}" data-j="${j}">${z}</button>`).join("")}</div></div>`});
+    h+=`<div class="row"><button class="btn ghost small" data-addset="${i}">+ подход</button>${d.ex.length>1?`<button class="link" data-rmex="${i}">убрать упражнение</button>`:""}</div></section>`;
+  });
+  h+=`<button class="btn ghost" id="d-addex" style="align-self:stretch">+ ещё упражнение</button>
+  <section class="card exb"><b>Самочувствие (по желанию)</b>
+  ${[["e1","Энергия до тренировки"],["e2","Энергия после"]].map(([k,t])=>`<div class="fld">${t}<div class="zrow" style="grid-column:auto">${[1,2,3,4,5].map(v=>`<button class="pill ${d[k]===v?"on":""}" data-en="${k}" data-v="${v}">${v}</button>`).join("")}</div></div>`).join("")}
+  <label class="fld">Заметка<textarea class="inp" data-f="note" rows="2" placeholder="Как прошло, что заметила">${e(d.note)}</textarea></label></section>
+  <p class="empty" id="d-err" style="margin:0;color:#9A5B4F"></p>
+  <button class="btn" id="d-save" style="align-self:stretch">${busy?"Сохраняю…":"Сохранить тренировку"}</button>`;
+  return h;
+}
+function rerenderLog(){const y=window.scrollY;U.render(logView());window.scrollTo(0,y)}
+/* ---------- участницы (только Лена) ---------- */
+function peopleView(){
+  const e=U.esc;
+  let h=head()+`<div style="display:flex;gap:8px"><input class="inp" id="p-q" type="search" placeholder="Имя, @ник или почта" value="${e(q)}"><button class="btn small" id="p-go" style="margin:0">Найти</button></div>`;
+  if(people===null){U.render(h+'<p class="empty" style="text-align:center;padding:30px 0">Загружаю…</p>');
+    api("people",{q:q}).then(d=>{people=d.people||[];peopleView()}).catch(()=>{people=[];peopleView()});return}
+  h+=`<p class="empty" style="margin:0">${q?"Найдено: "+people.length:"Все, кто ведёт дневник: сверху те, кто давно не тренировался."}</p><div class="list">`;
+  h+=people.map((p,i)=>`<button class="who" data-who="${i}"><span><b>${e(p.name||"Без имени")}</b><small>${[p.course,p.contact,plural(p.n,"тренировка","тренировки","тренировок")].filter(Boolean).map(e).join(" · ")}</small></span><span class="days ${p.days>=7?"late":""}">${p.days===null?"—":p.days===0?"сегодня":p.days+" дн."}</span></button>`).join("");
+  if(!people.length) h+=`<p class="empty">${q?"Никого не нашла.":"Пока никто не записал тренировку."}</p>`;
+  U.render(h+`</div>`);
+}
+/* ---------- события ---------- */
+function syncInputs(){
+  if(!draft)return; document.querySelectorAll("[data-f]").forEach(el=>{
+    const f=el.dataset.f,i=+el.dataset.i,j=+el.dataset.j;
+    if(f==="date")draft.date=el.value; else if(f==="note")draft.note=el.value; else if(f==="name")draft.ex[i].name=el.value.trim(); else draft.ex[i].sets[j][f]=el.value.trim();
+  });
+}
+function input(e){
+  const s=e.target.dataset&&e.target.dataset.sel;
+  if(s!==undefined&&mode==="log"){syncInputs();const x=draft.ex[+s],v=e.target.value;if(v==="__own"){x.custom=true;x.name=""}else{x.custom=false;x.name=v}return rerenderLog()}
+  if(mode==="log")syncInputs(); if(e.target.id==="p-q")q=e.target.value}
+function click(e){
+  const g=s=>e.target.closest(s);
+  let b;
+  if((b=g("[data-mode]"))){mode=b.dataset.mode;people=null;return show()}
+  if((b=g("[data-per]"))){per=+b.dataset.per;return show()}
+  if(g("#d-new")){mode="log";draft={date:today(),ex:[{name:"",sets:[newSet()]}],e1:"",e2:"",note:""};return show()}
+  if(g("#d-cancel")){mode="me";return show()}
+  if(g("#d-back")){mode="people";return show()}
+  if((b=g("[data-addset]"))){syncInputs();const x=draft.ex[+b.dataset.addset],p=x.sets[x.sets.length-1];x.sets.push({w:p.w,r:p.r,z:p.z});return rerenderLog()}
+  if((b=g("[data-rmex]"))){syncInputs();draft.ex.splice(+b.dataset.rmex,1);return rerenderLog()}
+  if(g("#d-addex")){syncInputs();draft.ex.push({name:"",sets:[newSet()]});return rerenderLog()}
+  if((b=g("[data-z]"))){syncInputs();const s=draft.ex[+b.dataset.i].sets[+b.dataset.j];s.z=s.z===b.dataset.z?"":b.dataset.z;return rerenderLog()}
+  if((b=g("[data-en]"))){syncInputs();const k=b.dataset.en,v=+b.dataset.v;draft[k]=draft[k]===v?"":v;return rerenderLog()}
+  if(g("#d-save")&&!busy){
+    syncInputs();
+    const w={date:draft.date,e1:draft.e1,e2:draft.e2,note:draft.note,ex:draft.ex.map(x=>({name:x.name,sets:x.sets.filter(s=>+s.r>0).map(s=>({w:+String(s.w||0).replace(",",".")||0,r:+s.r,z:s.z}))})).filter(x=>x.name&&x.sets.length)};
+    const err=document.getElementById("d-err");
+    if(!w.ex.length){err.textContent="Добавь хотя бы одно упражнение и количество повторов.";return}
+    busy=true;rerenderLog();
+    api("log",{w:w}).then(d=>{busy=false;if(d.error){rerenderLog();document.getElementById("d-err").textContent="Не сохранилось. Попробуй ещё раз.";return}
+      mode="me";list=null;draft=null;toast("Тренировка записана 💪");show()}).catch(()=>{busy=false;rerenderLog();document.getElementById("d-err").textContent="Нет связи. Попробуй ещё раз."});
+    return;
+  }
+  if((b=g("[data-del]"))){const id=b.dataset.del;if(delAsk!==id){delAsk=id;return show()}
+    delAsk="";b.textContent="удаляю…";api("del",{id:id}).then(()=>{list=null;show()});return}
+  if(g("#p-go")){q=(document.getElementById("p-q")||{}).value||"";people=null;return show()}
+  if((b=g("[data-who]"))){who=people[+b.dataset.who];U.render('<p class="empty" style="text-align:center;padding:40px 0">Загружаю…</p>');
+    api("person",{id:who.id}).then(d=>{whoList=d.items||[];mode="who";show()});return}
+  if(g("#vk-go")){const m=(document.getElementById("vk-mail").value||"").trim(),err=document.getElementById("vk-err");
+    if(!m.includes("@")){err.textContent="Напиши почту целиком.";return}
+    err.textContent="Проверяю…";
+    api("vk",{email:m}).then(d=>{if(!d.me){err.textContent="Не нашла оплату с этой почтой. Проверь почту из чека или напиши куратору.";return}ME=d.me;setTok(ME.tok);list=null;show()}).catch(()=>{err.textContent="Нет связи. Попробуй ещё раз."});
+  }
+}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="p-q"){q=e.target.value;people=null;show()}});
+return {init,show,click,input,tok,summary,startLog};
+})();
+</script>
+<script>
+/* Данные приходят из Google Таблицы при каждом открытии кабинета */
+function boot(DATA){
+const SETTINGS=DATA.settings, L=DATA.lessons, MATS=DATA.mats, KEY="lk_done_"+DATA.course;
+let done=new Set();
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(s))done=new Set(s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}};
+const view=document.getElementById("view");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nextLesson=()=>L.find(l=>!done.has(l.n));
+const modName=m=>DATA.unit==="week"?"Неделя "+m:"День "+m;
+
+function lessonsView(){
+  const nx=nextLesson(), pct=Math.round(done.size/L.length*100);
+  let h=topbar()+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p>
+  <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div>${done.size} из ${L.length}</div></section>`;
+  h+=habitsCard();
+  h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывай вес и повторы после каждой тренировки и смотри, как растёт твоя сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;
+  if(nx) h+=`<section class="card cont"><span class="eyebrow">Продолжить</span><h2>${esc(nx.title)}</h2><span class="next">${modName(nx.m)} · ${esc(nx.mod)}${nx.dur?" · "+esc(nx.dur):""}</span><button class="btn" id="go-next" data-n="${nx.n}">Продолжить</button></section>`;
+  const mods=[...new Set(L.map(l=>l.m))];
+  for(const m of mods){
+    const ls=L.filter(l=>l.m===m);
+    h+=`<section class="module"><div class="mhead"><span class="chip">${modName(m)}</span><h3>${esc(ls[0].mod)}</h3><small>${esc(ls[0].sub)}</small></div>`;
+    for(const l of ls){
+      const cls=done.has(l.n)?"done":(nx&&nx.n===l.n?"current":"");
+      const st=done.has(l.n)?"Пройдено ✓":(cls?"Продолжить":(l.dur||""));
+      h+=`<button class="lesson ${cls}" data-n="${l.n}" id="l-${l.n}"><span class="num">${l.n}</span><span class="lt"><b>${esc(l.title)}</b><span class="st">${esc(st)}</span></span><span class="arrow">›</span></button>`;
+    }
+    h+=`</section>`;
+  }
+  if(!nx) h+=offerCard();
+  return h+footBtns();
+}
+/* Шапка: название курса и выпадающий список «Другие курсы» (все продукты; свои открываются, чужие ведут на оплату) */
+const CAT=DATA.catalog||[], OWN={};(DATA.courses||[]).forEach(x=>OWN[x.c]=x.t);
+function topbar(){
+  const cur=(CAT.find(x=>x.c===DATA.course)||{}).name||SETTINGS.title;
+  const opt=x=>OWN[x.c]?`<option value="go:${esc(x.c)}">${esc(x.name)}</option>`:x.buy?`<option value="buy:${esc(x.c)}">${esc(x.name)}</option>`:`<option disabled>${esc(x.name)} · ${esc(x.bonus||"скоро")}</option>`;
+  const rest=CAT.filter(x=>x.c!==DATA.course), mine=rest.filter(x=>OWN[x.c]);
+  const grp=(g,xs)=>xs.length?`<optgroup label="${esc(g)}">${xs.map(opt).join("")}</optgroup>`:"";
+  const sel=rest.length?`<select class="csel" id="csel" aria-label="Другие курсы"><option value="" selected>Другие курсы</option>${grp("Мои курсы",mine)}${grp("Сила",rest.filter(x=>!OWN[x.c]&&x.group==="Сила"))}${grp("Мини-курсы",rest.filter(x=>!OWN[x.c]&&x.group!=="Сила"))}</select>`:"";
+  return `<header class="topbar"><div class="tb-name"><span class="eyebrow">Твой курс</span><h1>${esc(cur)}</h1></div>${sel}</header>`;
+}
+/* Трекер привычек: отметки за день, неделя полосками. Привычки задаются в «Настройках» (строка «Привычки»), отметки хранятся на телефоне */
+const HAB=String(SETTINGS.habits||"Тренировка или урок дня; Прогулка 30 минут; Белок в каждый приём пищи; 2 литра воды; Сон 7–8 часов").split(/;|\n/).map(x=>x.trim()).filter(Boolean);
+const HK="lk_habits"; let HD={};
+try{HD=JSON.parse(localStorage.getItem(HK)||"{}")||{}}catch(e){}
+const hsave=()=>{try{localStorage.setItem(HK,JSON.stringify(HD))}catch(e){}};
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let hday=dkey(new Date());
+function habitsCard(){
+  const now=new Date(), days=[...Array(7)].map((_,i)=>{const d=new Date(now);d.setDate(d.getDate()-6+i);return d});
+  const on=(HD[hday]||[]).filter(x=>HAB.includes(x));
+  const wk=days.map(d=>{const k=dkey(d),n=(HD[k]||[]).filter(x=>HAB.includes(x)).length;
+    return `<button class="hday${k===hday?" on":""}" data-hday="${k}" aria-label="${d.getDate()}: ${n} из ${HAB.length}"><small>${["вс","пн","вт","ср","чт","пт","сб"][d.getDay()]}</small><b>${d.getDate()}</b><i style="--p:${Math.round(n/HAB.length*100)}%"></i></button>`}).join("");
+  return `<section class="card habits"><div class="row"><span class="eyebrow">Трекер привычек</span><span class="hsum">${hday===dkey(now)?"Сегодня":hday.slice(8)+"."+hday.slice(5,7)}: ${on.length} из ${HAB.length}</span></div>
+  <div class="hweek">${wk}</div><div class="hlist">${HAB.map((x,i)=>`<button class="habit${on.includes(x)?" on":""}" data-habit="${i}"><span class="box">${on.includes(x)?"✓":""}</span>${esc(x)}</button>`).join("")}</div></section>`;
+}
+const rerenderHabits=()=>{const el=document.querySelector(".habits");if(el)el.outerHTML=habitsCard()};
+/* Кнопки внизу кабинета: без ссылки в «Настройках» ведут в бота, он передаёт сообщение Лене */
+function footBtns(){const bot="https://t.me/Sila_kabinet_bot?start=";
+  return `<section class="footbtns"><a class="btn" href="${esc(SETTINGS.curator||bot+"q_"+DATA.course)}" target="_blank" rel="noopener">Вопрос куратору</a><a class="btn ghost" href="${esc(SETTINGS.consult||bot+"k_"+DATA.course)}" target="_blank" rel="noopener">Заявка на консультацию</a></section>`}
+function offerCard(){return `<section class="card offer"><span class="eyebrow" style="color:inherit;opacity:.8">Ты прошла курс</span><h2>Следующий шаг: «${esc(SETTINGS.offerTitle)}»</h2><p>${esc(SETTINGS.offerText||"")}</p><div class="row" style="margin-top:12px"><span></span>${SETTINGS.offerUrl?`<a class="btn" href="${esc(SETTINGS.offerUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Узнать подробнее</a>`:""}</div></section>`}
+function lessonView(n){
+  const l=L.find(x=>x.n===n), i=L.indexOf(l), nx=L[i+1];
+  const yt=(l.video.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1];
+  const vid=yt?`<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0&modestbranding=1&playsinline=1" title="${esc(l.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+    :l.video?`<a href="${esc(l.video)}" target="_blank" rel="noopener"><div class="play">▶</div>Смотреть видео в канале</a>`:`<div><div class="play">▶</div>Видео скоро появится</div>`;
+  const mat=l.matT?`<a class="mat" ${l.matU?`href="${esc(l.matU)}" target="_blank" rel="noopener"`:""}><span class="ic">${/pdf/i.test(l.matT)?"PDF":"↗"}</span><span>${esc(l.matT)}<em>${l.matU?"Открыть":"Ссылку добавит Лена"}</em></span></a>`:"";
+  return `<button class="back" id="back">‹ Все уроки</button>
+  <div class="meta"><span class="chip">${modName(l.m)}</span>${l.dur?`<span class="chip">${esc(l.dur)}</span>`:""}</div>
+  <h1 style="font-size:24px">${esc(l.title)}</h1>
+  <div class="video">${vid}</div>
+  <p class="lesson-text">${esc(l.text)}</p>${mat}
+  <div class="row"><button class="btn ${done.has(n)?"ghost":""}" id="done-btn" data-n="${n}">${done.has(n)?"Пройдено ✓":"Сделала"}</button>
+  ${nx?`<button class="btn ghost" id="next-btn" data-n="${nx.n}">Следующий урок ›</button>`:""}</div>`;
+}
+function materialsView(){
+  return `<h1 style="font-size:24px">Материалы</h1><p class="empty" style="margin:0">Всё, что можно скачать, в одном месте.</p><div class="list">`+
+  MATS.map(m=>`<a class="mat" ${m[2]?`href="${esc(m[2])}" target="_blank" rel="noopener"`:""}><span class="ic">PDF</span><span>${esc(m[0])}<em>${esc(m[1])}${m[2]?"":" · ссылку добавит Лена"}</em></span></a>`).join("")+`</div>`;
+}
+function curatorView(){return `<h1 style="font-size:24px">Куратор</h1><section class="card"><p style="margin:0 0 12px">Вопрос по технике или самочувствию? Напиши, ответим в течение дня.</p></section>${footBtns()}`}
+function moreView(){return `<h1 style="font-size:24px">Ещё</h1><section class="card"><p style="margin:0 0 6px"><b>Твой прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на твоём телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}${footBtns()}`}
+
+let tab="lessons";
+function render(html){view.innerHTML=html;window.scrollTo(0,0)}
+function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  if(t==="diary")return Diary.show();
+  render(t==="lessons"?lessonsView():topbar()+(t==="materials"?materialsView():t==="curator"?curatorView():moreView()))}
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a[href^='https://t.me/']");
+  if(a&&window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openTelegramLink){e.preventDefault();try{Telegram.WebApp.openTelegramLink(a.href)}catch(err){location.href=a.href}return}
+  const t=e.target.closest(".tab"); if(t) return show(t.dataset.tab);
+  const ls=e.target.closest(".lesson,#go-next,#next-btn"); if(ls) return render(lessonView(+ls.dataset.n));
+  if(e.target.closest("#back")) return show("lessons");
+  const d=e.target.closest("#done-btn"); if(d){const n=+d.dataset.n;done.has(n)?done.delete(n):done.add(n);save();return render(lessonView(n))}
+  if(e.target.closest("#reset")){done=new Set();save();return show("more")}
+  if(e.target.closest("#offer-btn")) return show("more");
+  if(e.target.closest("#go-log")){Diary.startLog();return show("diary")}
+  if(e.target.closest("#go-diary")) return show("diary");
+  const hd=e.target.closest("[data-hday]"); if(hd){hday=hd.dataset.hday;return rerenderHabits()}
+  const hb=e.target.closest("[data-habit]"); if(hb){const x=HAB[+hb.dataset.habit],a=(HD[hday]||[]).filter(y=>HAB.includes(y));HD[hday]=a.includes(x)?a.filter(y=>y!==x):a.concat(x);hsave();return rerenderHabits()}
+  if(tab==="diary") Diary.click(e);
+});
+document.addEventListener("input",e=>{if(tab==="diary")Diary.input(e)});
+document.addEventListener("change",e=>{if(e.target.id!=="csel")return;const v=e.target.value.split(":");e.target.value="";const x=CAT.find(y=>y.c===v[1]);if(!x)return;
+  if(v[0]==="go")location.href="?c="+encodeURIComponent(x.c)+"&t="+encodeURIComponent(OWN[x.c]);
+  else if(TW&&TW.openLink)TW.openLink(x.buy);else window.open(x.buy,"_blank","noopener")});
+Diary.init(DATA,{render,esc,view});
+show(QS.get("tab")==="diary"?"diary":"lessons");
+}
+</script>
+<script>
+/* Кабинет: страница лежит на GitHub Pages, данные берёт из Google Таблицы через Apps Script */
+(function(){
+  const view=document.getElementById("view");
+  view.innerHTML='<p style="text-align:center;color:var(--muted);padding:60px 0">Загружаю уроки…</p>';
+  const fail=()=>{view.innerHTML='<section class="card" style="margin-top:24px"><h2>Доступ не найден</h2><p>Кабинет открывается кнопкой «Открыть кабинет» в закреплённом посте твоего закрытого канала.</p></section>'};
+  fetch(API,{method:"POST",body:JSON.stringify({c:C,t:T,init:INIT,me:Diary.tok()})}).then(r=>r.json()).then(d=>{if(!d||d.error)return fail();boot(d)}).catch(fail);
+})();
+</script>
+
+<script>try{Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#F3ECE3");Telegram.WebApp.setBackgroundColor("#F3ECE3")}catch(e){}</script>
+</body></html>
