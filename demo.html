@@ -195,11 +195,17 @@ body.pv nav{display:none}
 .qdiff{font-size:13px;color:var(--muted)}
 .qdiff .up{color:#3A7D3A;font-weight:700}
 .qdiff .down{color:#9A5B4F;font-weight:700}
+/* стрелки назад/вперёд */
+.navar{position:sticky;top:0;z-index:6;display:none;justify-content:space-between;gap:8px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--line)}
+.navar.on{display:flex}
+.navar button{appearance:none;font:inherit;font-size:14px;font-weight:700;color:var(--sage);background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer;min-height:40px}
+.navar button:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 
 </head><body>
 <div class="app">
+  <div class="navar" id="navar"><button id="nav-b" disabled>‹ Назад</button><button id="nav-f" disabled>Вперёд ›</button></div>
   <main id="view"></main>
   <nav><div class="in">
     <button class="tab on" data-tab="lessons" id="t-lessons"><svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h16M4 18h10"/></svg>Уроки</button>
@@ -215,7 +221,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1204c";
+const VER="1204d";
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
 <script>
@@ -402,7 +408,7 @@ function click(e){
   }
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="p-q"){q=e.target.value;people=null;show()}});
-return {init,show,click,input,tok,summary,startLog,me:()=>ME,api};
+return {init,show,click,input,tok,summary,startLog,me:()=>ME,api,mode:()=>mode,setMode:m=>{mode=(m==="who"&&!whoList)?"people":m;if(mode==="log"&&!draft)startLog()}};
 })();
 </script>
 <script>
@@ -545,8 +551,21 @@ function curatorView(){return `<h1 style="font-size:24px">Куратор</h1><se
 function moreView(){return `<h1 style="font-size:24px">Ещё</h1><section class="card"><p style="margin:0 0 6px"><b>Твой прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на твоём телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}${footBtns()}`}
 
 let tab="lessons";
-function render(html){view.innerHTML=html;window.scrollTo(0,0)}
-function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+/* История экранов: стрелки «Назад/Вперёд», кнопка «Назад» Телеграма и кнопка «назад» телефона */
+let curL=0, NI=0, NM=0, NAVOFF=true, lastKey="";
+const LEAVE=(()=>{try{return document.referrer.indexOf(location.origin+location.pathname)===0}catch(e){return false}})();
+const scr=()=>curL?{l:curL}:tab==="diary"?{t:"diary",d:Diary.mode()}:tab==="quiz"?{t:"quiz",q:qmode}:{t:tab};
+function navUI(){const b=NI>0||LEAVE, f=NI<NM;
+  const bar=document.getElementById("navar");bar.classList.toggle("on",b||f);
+  document.getElementById("nav-b").disabled=!b;document.getElementById("nav-f").disabled=!f;
+  try{if(TW&&TW.BackButton){b?TW.BackButton.show():TW.BackButton.hide()}}catch(e){}}
+function rec(y){if(NAVOFF)return;const s=scr(),k=JSON.stringify(s);if(k===lastKey)return;lastKey=k;
+  try{history.replaceState(Object.assign({},history.state||{},{y:y}),"");NI++;NM=NI;history.pushState({s:s,i:NI,y:0},"")}catch(e){}navUI()}
+function disp(s){NAVOFF=true;try{if(s.l){show("lessons");curL=s.l;render(lessonView(s.l))}else if(s.t==="diary"){Diary.setMode(s.d);show("diary")}else if(s.t==="quiz"){qmode=s.q;show("quiz")}else show(s.t)}finally{NAVOFF=false;lastKey=JSON.stringify(scr())}}
+window.addEventListener("popstate",e=>{const st=e.state;if(!st||!st.s)return;NI=st.i||0;disp(st.s);navUI();window.scrollTo(0,st.y||0)});
+try{if(TW&&TW.BackButton)TW.BackButton.onClick(()=>history.back())}catch(e){}
+function render(html){const y=window.scrollY;view.innerHTML=html;window.scrollTo(0,0);rec(y)}
+function show(t){tab=t;curL=0;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
   if(t==="diary")return Diary.show();
   if(t==="quiz")return render(quizView());
   render(t==="lessons"?lessonsView():topbar()+(t==="materials"?materialsView():t==="curator"?curatorView():moreView()))}
@@ -554,9 +573,11 @@ document.addEventListener("click",e=>{
   const a=e.target.closest("a[href^='https://t.me/']");
   if(a&&window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openTelegramLink){e.preventDefault();try{Telegram.WebApp.openTelegramLink(a.href)}catch(err){location.href=a.href}return}
   const t=e.target.closest(".tab"); if(t) return show(t.dataset.tab);
-  const ls=e.target.closest(".lesson,#go-next,#next-btn"); if(ls) return render(lessonView(+ls.dataset.n));
+  if(e.target.closest("#nav-b")) return history.back();
+  if(e.target.closest("#nav-f")) return history.forward();
+  const ls=e.target.closest(".lesson,#go-next,#next-btn"); if(ls){curL=+ls.dataset.n;return render(lessonView(curL))}
   if(e.target.closest("#back")) return show("lessons");
-  const d=e.target.closest("#done-btn"); if(d){const n=+d.dataset.n;done.has(n)?done.delete(n):done.add(n);save();return render(lessonView(n))}
+  const d=e.target.closest("#done-btn"); if(d){const n=+d.dataset.n,y=window.scrollY;done.has(n)?done.delete(n):done.add(n);save();render(lessonView(n));window.scrollTo(0,y);return}
   if(e.target.closest("#reset")){done=new Set();save();return show("more")}
   if(e.target.closest("#offer-btn")) return show("more");
   if(e.target.closest("#go-log")){Diary.startLog();return show("diary")}
@@ -575,7 +596,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{if(tab==="diary")Diary.input(e);const q=e.target.dataset&&e.target.dataset.qa;if(q)qd[q]=e.target.value.trim()});
 Diary.init(DATA,{render,esc,view});
-if(PV&&QS.get("first")){const f=L.find(l=>l.n>=1&&!l.locked)||L[0];tab="lessons";render(lessonView(f.n))}else show(QS.get("tab")==="diary"?"diary":"lessons");
+if(PV&&QS.get("first")){const f=L.find(l=>l.n>=1&&!l.locked)||L[0];tab="lessons";curL=f.n;render(lessonView(f.n))}else show(QS.get("tab")==="diary"?"diary":"lessons");
+NAVOFF=false;lastKey=JSON.stringify(scr());try{history.replaceState({s:scr(),i:0,y:0},"")}catch(e){}navUI();
 }
 </script>
 <script>
