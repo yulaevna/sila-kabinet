@@ -127,11 +127,85 @@ nav .in{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(5,1
 .cswitch a.on{background:var(--sage);color:var(--on-sage);border-color:var(--sage)}
 .dcard .btn.ghost{background:transparent;color:var(--on-sage);border-color:var(--on-sage)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:9;max-width:90%}
+/* шапка: название курса + список «Другие курсы» */
+.topbar{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#FBEFC4;border:1px solid #EFDB98;border-radius:22px;padding:14px 14px 14px 18px;box-shadow:var(--shadow)}
+.topbar .tb-name{min-width:0;display:flex;flex-direction:column;gap:2px}
+.topbar h1{font-size:20px;color:var(--sage);line-height:1.2}
+.csel{flex:0 0 auto;appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;font-weight:700;color:#7A3E38;background:#F7D5D1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237A3E38' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;border:1.5px solid #E3A9A2;border-radius:99px;padding:10px 36px 10px 16px;max-width:52%;cursor:pointer}
+.csel:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+/* трекер привычек */
+.habits{display:flex;flex-direction:column;gap:12px}
+.habits .row{align-items:baseline}
+.hsum{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.hday{appearance:none;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;overflow:hidden}
+.hday small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.hday b{font-size:15px;font-variant-numeric:tabular-nums}
+.hday i{position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:var(--sage-2)}
+.hday.on{border-color:var(--sage);box-shadow:0 0 0 1px var(--sage)}
+.hlist{display:flex;flex-direction:column;gap:8px}
+.habit{appearance:none;font:inherit;font-size:15px;color:var(--ink);text-align:left;display:flex;align-items:center;gap:12px;background:none;border:1px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer}
+.habit .box{flex:0 0 24px;height:24px;border-radius:8px;border:1.5px solid var(--sage-2);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--on-sage)}
+.habit.on .box{background:var(--sage);border-color:var(--sage)}
+.habit.on{color:var(--muted)}
+/* кнопки внизу кабинета */
+.footbtns{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.footbtns .btn{align-self:stretch;text-align:center;text-decoration:none;margin:0}
+/* список «Другие курсы» */
+.cbtn{flex:0 0 auto;appearance:none;font:inherit;font-size:14px;font-weight:700;color:#7A3E38;background:#F7D5D1;border:1.5px solid #E3A9A2;border-radius:99px;padding:10px 16px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.cbtn svg{width:12px;height:8px;transition:transform .2s}
+.cbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.cpanel{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow)}
+.cpanel h4{margin:6px 2px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.citem{border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;border:1px solid transparent}
+.citem b{font-size:15px;line-height:1.3}
+.citem small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.citem.own{background:#E1EEDB;border-color:#C5DDBC}
+.citem.buy{background:#FBE3DF;border-color:#F0C6BF}
+.citem.soon{background:#FBF1D3;border-color:#EFDDA4}
+.cacts{display:none;gap:8px;flex-wrap:wrap}
+.citem.open .cacts{display:flex}
+@media (hover:hover){.citem:hover .cacts{display:flex}}
+.cacts a,.cacts button{appearance:none;font:inherit;font-size:13px;font-weight:700;text-decoration:none;border-radius:99px;padding:8px 14px;cursor:pointer;border:1.5px solid currentColor;background:#fff}
+.citem.own .cacts a{background:#3A7D3A;border-color:#3A7D3A;color:#fff}
+.citem.buy .cacts a,.citem.buy .cacts button{color:#7A3E38}
+.citem.soon .cacts a{color:#7A5B12}
+/* знакомство с некупленным курсом */
+.pvbar{background:#FBE3DF;border:1px solid #F0C6BF;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.pvbar p{margin:0;color:#6B3B36;font-size:14px}
+.pvbar .row{align-items:center}
+.btn.pink{background:#C9675C;color:#fff;text-decoration:none}
+.back2{color:var(--sage);font-weight:700;text-decoration:none;font-size:14px}
+.pvsticky{position:fixed;left:0;right:0;bottom:0;background:#FBE3DF;border-top:1px solid #F0C6BF;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:center;z-index:5}
+.pvsticky .in{max-width:480px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pvsticky b{font-size:14px;color:#6B3B36;line-height:1.25}
+.pvsticky .btn{margin:0;padding:12px 20px;align-self:center;white-space:nowrap}
+body.pv nav{display:none}
+.lesson.locked{opacity:.75}
+.lesson.locked .num{background:var(--line)}
+/* что дальше */
+.nextc{background:#FBF1D3;border:1px solid #EFDDA4;display:flex;flex-direction:column;gap:6px}
+.nextc h3{font-size:18px}
+.nextc p{margin:0;color:var(--muted);font-size:14px}
+.nextc .row{justify-content:flex-start;margin-top:6px}
+/* анкета */
+.qrow{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.qrow:first-child{border-top:0;padding-top:0}
+.qrow b{font-size:15px;line-height:1.35}
+.qdiff{font-size:13px;color:var(--muted)}
+.qdiff .up{color:#3A7D3A;font-weight:700}
+.qdiff .down{color:#9A5B4F;font-weight:700}
+/* стрелки назад/вперёд */
+.navar{position:sticky;top:0;z-index:6;display:none;justify-content:space-between;gap:8px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--line)}
+.navar.on{display:flex}
+.navar button{appearance:none;font:inherit;font-size:14px;font-weight:700;color:var(--sage);background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer;min-height:40px}
+.navar button:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 
 </head><body>
 <div class="app">
+  <div class="navar" id="navar"><button id="nav-b" disabled>‹ Назад</button><button id="nav-f" disabled>Вперёд ›</button></div>
   <main id="view"></main>
   <nav><div class="in">
     <button class="tab on" data-tab="lessons" id="t-lessons"><svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h16M4 18h10"/></svg>Уроки</button>
@@ -147,7 +221,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1202b";
+const VER="1204d";
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
 <script>
@@ -334,7 +408,7 @@ function click(e){
   }
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="p-q"){q=e.target.value;people=null;show()}});
-return {init,show,click,input,tok,summary,startLog};
+return {init,show,click,input,tok,summary,startLog,me:()=>ME,api,mode:()=>mode,setMode:m=>{mode=(m==="who"&&!whoList)?"people":m;if(mode==="log"&&!draft)startLog()}};
 })();
 </script>
 <script>
@@ -346,34 +420,117 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(s))do
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}};
 const view=document.getElementById("view");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const nextLesson=()=>L.find(l=>!done.has(l.n));
+const nextLesson=()=>L.find(l=>!done.has(l.n)&&!l.locked);
 const modName=m=>DATA.unit==="week"?"Неделя "+m:"День "+m;
 
 function lessonsView(){
   const nx=nextLesson(), pct=Math.round(done.size/L.length*100);
-  let h=`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><h1>${esc(SETTINGS.title)}</h1><p>${esc(SETTINGS.hello)}</p>
+  let h=topbar()+(PV?pvTop():"")+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p>
   <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div>${done.size} из ${L.length}</div></section>`;
-  const CS=DATA.courses||[];
-  if(CS.length>1) h=`<div class="cswitch">${CS.map(x=>`<a href="?c=${encodeURIComponent(x.c)}&t=${encodeURIComponent(x.t)}"${x.c===DATA.course?' class="on"':""}>${esc(x.name)}</a>`).join("")}</div>`+h;
-  h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывай вес и повторы после каждой тренировки и смотри, как растёт твоя сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;
+  if(!PV){h+=habitsCard();
+  h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывай вес и повторы после каждой тренировки и смотри, как растёт твоя сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;}
   if(nx) h+=`<section class="card cont"><span class="eyebrow">Продолжить</span><h2>${esc(nx.title)}</h2><span class="next">${modName(nx.m)} · ${esc(nx.mod)}${nx.dur?" · "+esc(nx.dur):""}</span><button class="btn" id="go-next" data-n="${nx.n}">Продолжить</button></section>`;
   const mods=[...new Set(L.map(l=>l.m))];
   for(const m of mods){
     const ls=L.filter(l=>l.m===m);
     h+=`<section class="module"><div class="mhead"><span class="chip">${modName(m)}</span><h3>${esc(ls[0].mod)}</h3><small>${esc(ls[0].sub)}</small></div>`;
     for(const l of ls){
-      const cls=done.has(l.n)?"done":(nx&&nx.n===l.n?"current":"");
-      const st=done.has(l.n)?"Пройдено ✓":(cls?"Продолжить":(l.dur||""));
+      const cls=l.locked?"locked":done.has(l.n)?"done":(nx&&nx.n===l.n?"current":"");
+      const st=l.locked?"🔒 После покупки":done.has(l.n)?"Пройдено ✓":(cls?"Продолжить":(l.dur||""));
       h+=`<button class="lesson ${cls}" data-n="${l.n}" id="l-${l.n}"><span class="num">${l.n}</span><span class="lt"><b>${esc(l.title)}</b><span class="st">${esc(st)}</span></span><span class="arrow">›</span></button>`;
     }
     h+=`</section>`;
   }
-  if(!nx) h+=offerCard();
+  if(!nx&&!PV) h+=offerCard();
+  return h+nextCard()+(PV?`<section class="pvbar"><p>Понравилось? Все уроки откроются сразу после оплаты.</p><div class="row"><span></span>${buyBtn()}</div></section>`+pvSticky():footBtns());
+}
+/* Шапка: название курса и выпадающий список «Другие курсы» (все продукты; свои открываются, чужие ведут на оплату) */
+const CAT=DATA.catalog||[], OWN={};(DATA.courses||[]).forEach(x=>OWN[x.c]=x.t);
+const PV=!!DATA.preview, FROM=DATA.from||"", ME_C=PV?FROM:DATA.course;
+if(PV)document.body.classList.add("pv");
+const curName=()=>(CAT.find(x=>x.c===DATA.course)||{}).name||SETTINGS.title;
+const linkOwn=c=>"?c="+encodeURIComponent(c)+"&t="+encodeURIComponent(c===ME_C?T:OWN[c]);
+const linkPv=(c,first)=>"?c="+encodeURIComponent(c)+"&pv=1&from="+encodeURIComponent(ME_C)+"&t="+encodeURIComponent(T)+(first?"&first=1":"");
+const bot=x=>"https://t.me/Sila_kabinet_bot?start="+x;
+let cOpen=false;
+function topbar(){
+  const chev=`<svg viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+  return `<header class="topbar"><div class="tb-name"><span class="eyebrow">${PV?"Знакомство с курсом":"Твой курс"}</span><h1>${esc(curName())}</h1></div>${CAT.length?`<button class="cbtn" id="cbtn" aria-expanded="${cOpen}">Другие курсы ${chev}</button>`:""}</header>`+(cOpen?cpanel():"");
+}
+function citem(x){
+  const own=x.c===ME_C||OWN[x.c], hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c);
+  if(own) return `<div class="citem own" data-ci><b>${esc(x.name)}<small>Твой курс</small></b><div class="cacts"><a href="${linkOwn(x.c)}">Перейти в курс</a></div></div>`;
+  if(!hasL) return `<div class="citem soon" data-ci><b>${esc(x.name)}<small>Скоро старт</small></b><div class="cacts"><a href="${bot("w_"+x.c)}" target="_blank" rel="noopener">Сообщить о старте</a></div></div>`;
+  return `<div class="citem buy" data-ci><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small></b><div class="cacts"><a href="${linkPv(x.c)}">Посмотреть программу</a><a href="${linkPv(x.c,1)}">Первые уроки</a></div></div>`;
+}
+function cpanel(){
+  const rest=CAT.filter(x=>x.c!==DATA.course), own=x=>x.c===ME_C||OWN[x.c];
+  const grp=(t,xs)=>xs.length?`<h4>${t}</h4>`+xs.map(citem).join(""):"";
+  return `<div class="cpanel">${grp("Мои курсы",rest.filter(own))}${grp("Сила",rest.filter(x=>!own(x)&&x.group==="Сила"))}${grp("Мини-курсы",rest.filter(x=>!own(x)&&x.group!=="Сила"))}</div>`;
+}
+const me_=()=>CAT.find(x=>x.c===DATA.course)||{};
+function buyBtn(cls){const x=me_();return x.buy?`<a class="btn pink ${cls||""}" href="${esc(x.buy)}" target="_blank" rel="noopener">Купить курс</a>`:`<a class="btn pink ${cls||""}" href="${bot("w_"+DATA.course)}" target="_blank" rel="noopener">Хочу этот курс</a>`}
+function pvTop(){const open=L.filter(l=>!l.locked).length;
+  return `<section class="pvbar"><p>Ты смотришь программу и первые уроки курса. Открыто ${open} из ${L.length}. Купи курс, чтобы открыть все уроки.</p><div class="row"><a class="back2" href="${linkOwn(ME_C)}">‹ В мой курс</a>${buyBtn()}</div></section>`}
+function pvSticky(){return PV?`<div class="pvsticky"><div class="in"><b>${esc(curName())}</b>${buyBtn()}</div></div>`:""}
+/* Что дальше: один следующий шаг по лестнице Силы с учётом купленного */
+function nextCard(){
+  if(PV) return "";
+  const own=c=>c===DATA.course||OWN[c], L2=["prep","start","pro3","pro6","pro12"];
+  let i=-1; L2.forEach((c,k)=>{if(own(c))i=k});
+  const x=CAT.find(y=>y.c===L2[i+1]); if(!x||!x.buy) return "";
+  return `<section class="card nextc"><span class="eyebrow">Что дальше</span><h3>${esc(x.name)}</h3>${x.sub?`<p>${esc(x.sub)}</p>`:""}<div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Посмотреть программу</a><a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a></div></section>`;
+}
+/* Трекер привычек: отметки за день, неделя полосками. Привычки задаются в «Настройках» (строка «Привычки»), отметки хранятся на телефоне */
+const HAB=String(SETTINGS.habits||"Тренировка или урок дня; Прогулка 30 минут; Белок в каждый приём пищи; 2 литра воды; Сон 7–8 часов").split(/;|\n/).map(x=>x.trim()).filter(Boolean);
+const HK="lk_habits"; let HD={};
+try{HD=JSON.parse(localStorage.getItem(HK)||"{}")||{}}catch(e){}
+const hsave=()=>{try{localStorage.setItem(HK,JSON.stringify(HD))}catch(e){}};
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let hday=dkey(new Date());
+function habitsCard(){
+  const now=new Date(), days=[...Array(7)].map((_,i)=>{const d=new Date(now);d.setDate(d.getDate()-6+i);return d});
+  const on=(HD[hday]||[]).filter(x=>HAB.includes(x));
+  const wk=days.map(d=>{const k=dkey(d),n=(HD[k]||[]).filter(x=>HAB.includes(x)).length;
+    return `<button class="hday${k===hday?" on":""}" data-hday="${k}" aria-label="${d.getDate()}: ${n} из ${HAB.length}"><small>${["вс","пн","вт","ср","чт","пт","сб"][d.getDay()]}</small><b>${d.getDate()}</b><i style="--p:${Math.round(n/HAB.length*100)}%"></i></button>`}).join("");
+  return `<section class="card habits"><div class="row"><span class="eyebrow">Трекер привычек</span><span class="hsum">${hday===dkey(now)?"Сегодня":hday.slice(8)+"."+hday.slice(5,7)}: ${on.length} из ${HAB.length}</span></div>
+  <div class="hweek">${wk}</div><div class="hlist">${HAB.map((x,i)=>`<button class="habit${on.includes(x)?" on":""}" data-habit="${i}"><span class="box">${on.includes(x)?"✓":""}</span>${esc(x)}</button>`).join("")}</div></section>`;
+}
+const rerenderHabits=()=>{const el=document.querySelector(".habits");if(el)el.outerHTML=habitsCard()};
+/* Кнопки внизу кабинета: без ссылки в «Настройках» ведут в бота, он передаёт сообщение Лене */
+function footBtns(){
+  return `<section class="footbtns"><button class="btn ghost" id="go-quiz" style="background:#FBF1D3;border-color:#EFDDA4;color:#7A5B12">📋 Анкета прогресса</button><a class="btn" href="${esc(SETTINGS.curator||bot("q_"+DATA.course))}" target="_blank" rel="noopener">Вопрос куратору</a><a class="btn ghost" href="${esc(SETTINGS.consult||bot("k_"+DATA.course))}" target="_blank" rel="noopener">Заявка на консультацию</a></section>`}
+/* Анкета прогресса: вопросы с листа «Анкета», ответы сохраняются на сервере, сравнение «первый раз → последний» */
+let QZ=null, qmode="view", qd={}, qbusy=false;
+const fdq=s=>{const p=String(s).split("-");return +p[2]+"."+p[1]+"."+p[0]};
+function quizView(){
+  let h=`<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">Анкета прогресса</h1>`;
+  if(!Diary.me()) return h+`<section class="card"><p style="margin:0 0 12px">Чтобы анкета и твой прогресс сохранялись именно для тебя, открой один раз «Дневник тренировок» и войди. Это займёт минуту.</p><button class="btn" id="q-login">Открыть дневник</button></section>`;
+  if(!QZ){Diary.api("quiz").then(d=>{QZ=d.error?{qs:[],items:[]}:d;if(tab==="quiz")render(quizView())}).catch(()=>{});return h+`<p class="empty" style="text-align:center;padding:30px 0">Загружаю…</p>`}
+  const qs=QZ.qs||[], it=QZ.items||[];
+  if(qmode==="form"){
+    h+=`<p class="hint">Отвечай честно, как есть сейчас. Проходи анкету раз в 2–4 недели и смотри, что меняется.</p><section class="card" style="display:flex;flex-direction:column;gap:14px">`;
+    qs.forEach(q=>{h+=`<div class="qrow"><b>${esc(q.q)}</b>`+(q.type==="num"?`<input class="inp" inputmode="decimal" data-qa="${esc(q.id)}" value="${esc(qd[q.id]??"")}" placeholder="число">`:
+      `<div class="zrow" style="grid-column:auto">${Array.from({length:q.max-q.min+1},(_,k)=>q.min+k).map(v=>`<button class="pill ${qd[q.id]===v?"on":""}" data-qp="${esc(q.id)}" data-v="${v}">${v}</button>`).join("")}</div>`)+`</div>`});
+    return h+`</section><button class="btn" id="q-save" style="align-self:stretch">${qbusy?"Сохраняю…":"Сохранить ответы"}</button><button class="link" id="q-cancel">Отмена</button>`;
+  }
+  const last=it[it.length-1], first=it[0];
+  const days=last?Math.round((Date.now()-new Date(last.date))/864e5):null;
+  h+=`<section class="card" style="display:flex;flex-direction:column;gap:10px"><p style="margin:0">${last?`Ты проходила анкету ${it.length} ${[2,3,4].includes(it.length%10)&&![12,13,14].includes(it.length%100)?"раза":"раз"}, последний раз ${fdq(last.date)}${days>=14?". Пора пройти ещё раз и посмотреть прогресс":""}.`:"Пройди анкету сейчас, а потом раз в 2–4 недели. Здесь появится твой прогресс: было → стало."}</p><button class="btn" id="q-new" style="align-self:stretch">${last?"Пройти анкету ещё раз":"Пройти анкету"}</button></section>`;
+  if(it.length>1){
+    h+=`<h2 style="font-size:18px">Твой прогресс: ${fdq(first.date)} → ${fdq(last.date)}</h2><section class="card" style="display:flex;flex-direction:column;gap:12px">`;
+    qs.forEach(q=>{const pts=it.filter(x=>x.a[q.id]!=null);if(pts.length<1)return;const a=pts[0].a[q.id],z=pts[pts.length-1].a[q.id],d=Math.round((z-a)*10)/10,good=q.better==="less"?d<0:d>0;
+      h+=`<div class="qrow"><b>${esc(q.q)}</b><span class="qdiff">${a} → ${z} ${d===0?"· без изменений":`· <span class="${good?"up":"down"}">${d>0?"+":""}${d} ${good?"лучше":"хуже"}</span>`}</span>${pts.length>2?`<span class="qdiff">${pts.map(x=>x.a[q.id]).join(" → ")}</span>`:""}</div>`});
+    h+=`</section>`;
+  } else if(last){
+    h+=`<h2 style="font-size:18px">Твои ответы ${fdq(last.date)}</h2><section class="card" style="display:flex;flex-direction:column;gap:12px">`+qs.filter(q=>last.a[q.id]!=null).map(q=>`<div class="qrow"><b>${esc(q.q)}</b><span class="qdiff">${last.a[q.id]}</span></div>`).join("")+`</section><p class="empty" style="margin:0">Пройди анкету ещё раз через 2–4 недели, и здесь появится сравнение.</p>`;
+  }
   return h;
 }
 function offerCard(){return `<section class="card offer"><span class="eyebrow" style="color:inherit;opacity:.8">Ты прошла курс</span><h2>Следующий шаг: «${esc(SETTINGS.offerTitle)}»</h2><p>${esc(SETTINGS.offerText||"")}</p><div class="row" style="margin-top:12px"><span></span>${SETTINGS.offerUrl?`<a class="btn" href="${esc(SETTINGS.offerUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Узнать подробнее</a>`:""}</div></section>`}
 function lessonView(n){
   const l=L.find(x=>x.n===n), i=L.indexOf(l), nx=L[i+1];
+  if(l.locked) return `<button class="back" id="back">‹ Программа курса</button><h1 style="font-size:24px">${esc(l.title)}</h1><section class="pvbar"><p>🔒 Этот урок откроется после покупки курса «${esc(curName())}».</p><div class="row"><span></span>${buyBtn()}</div></section>`+pvSticky();
   const yt=(l.video.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1];
   const vid=yt?`<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0&modestbranding=1&playsinline=1" title="${esc(l.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
     :l.video?`<a href="${esc(l.video)}" target="_blank" rel="noopener"><div class="play">▶</div>Смотреть видео в канале</a>`:`<div><div class="play">▶</div>Видео скоро появится</div>`;
@@ -384,36 +541,63 @@ function lessonView(n){
   <div class="video">${vid}</div>
   <p class="lesson-text">${esc(l.text)}</p>${mat}
   <div class="row"><button class="btn ${done.has(n)?"ghost":""}" id="done-btn" data-n="${n}">${done.has(n)?"Пройдено ✓":"Сделала"}</button>
-  ${nx?`<button class="btn ghost" id="next-btn" data-n="${nx.n}">Следующий урок ›</button>`:""}</div>`;
+  ${nx?`<button class="btn ghost" id="next-btn" data-n="${nx.n}">Следующий урок ›</button>`:""}</div>`+pvSticky();
 }
 function materialsView(){
   return `<h1 style="font-size:24px">Материалы</h1><p class="empty" style="margin:0">Всё, что можно скачать, в одном месте.</p><div class="list">`+
   MATS.map(m=>`<a class="mat" ${m[2]?`href="${esc(m[2])}" target="_blank" rel="noopener"`:""}><span class="ic">PDF</span><span>${esc(m[0])}<em>${esc(m[1])}${m[2]?"":" · ссылку добавит Лена"}</em></span></a>`).join("")+`</div>`;
 }
-function curatorView(){return `<h1 style="font-size:24px">Куратор</h1><section class="card"><p style="margin:0 0 12px">Вопрос по технике или самочувствию? Напиши, ответим в течение дня.</p>${SETTINGS.curator?`<a class="btn" href="${esc(SETTINGS.curator)}" target="_blank" rel="noopener" style="text-decoration:none">Написать куратору</a>`:`<p class="empty" style="margin:0">Скоро здесь появится кнопка чата.</p>`}</section>`}
-function moreView(){return `<h1 style="font-size:24px">Ещё</h1><section class="card"><p style="margin:0 0 6px"><b>Твой прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на твоём телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}`}
+function curatorView(){return `<h1 style="font-size:24px">Куратор</h1><section class="card"><p style="margin:0 0 12px">Вопрос по технике или самочувствию? Напиши, ответим в течение дня.</p></section>${footBtns()}`}
+function moreView(){return `<h1 style="font-size:24px">Ещё</h1><section class="card"><p style="margin:0 0 6px"><b>Твой прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на твоём телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}${footBtns()}`}
 
 let tab="lessons";
-function render(html){view.innerHTML=html;window.scrollTo(0,0)}
-function show(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+/* История экранов: стрелки «Назад/Вперёд», кнопка «Назад» Телеграма и кнопка «назад» телефона */
+let curL=0, NI=0, NM=0, NAVOFF=true, lastKey="";
+const LEAVE=(()=>{try{return document.referrer.indexOf(location.origin+location.pathname)===0}catch(e){return false}})();
+const scr=()=>curL?{l:curL}:tab==="diary"?{t:"diary",d:Diary.mode()}:tab==="quiz"?{t:"quiz",q:qmode}:{t:tab};
+function navUI(){const b=NI>0||LEAVE, f=NI<NM;
+  const bar=document.getElementById("navar");bar.classList.toggle("on",b||f);
+  document.getElementById("nav-b").disabled=!b;document.getElementById("nav-f").disabled=!f;
+  try{if(TW&&TW.BackButton){b?TW.BackButton.show():TW.BackButton.hide()}}catch(e){}}
+function rec(y){if(NAVOFF)return;const s=scr(),k=JSON.stringify(s);if(k===lastKey)return;lastKey=k;
+  try{history.replaceState(Object.assign({},history.state||{},{y:y}),"");NI++;NM=NI;history.pushState({s:s,i:NI,y:0},"")}catch(e){}navUI()}
+function disp(s){NAVOFF=true;try{if(s.l){show("lessons");curL=s.l;render(lessonView(s.l))}else if(s.t==="diary"){Diary.setMode(s.d);show("diary")}else if(s.t==="quiz"){qmode=s.q;show("quiz")}else show(s.t)}finally{NAVOFF=false;lastKey=JSON.stringify(scr())}}
+window.addEventListener("popstate",e=>{const st=e.state;if(!st||!st.s)return;NI=st.i||0;disp(st.s);navUI();window.scrollTo(0,st.y||0)});
+try{if(TW&&TW.BackButton)TW.BackButton.onClick(()=>history.back())}catch(e){}
+function render(html){const y=window.scrollY;view.innerHTML=html;window.scrollTo(0,0);rec(y)}
+function show(t){tab=t;curL=0;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
   if(t==="diary")return Diary.show();
-  render(t==="lessons"?lessonsView():t==="materials"?materialsView():t==="curator"?curatorView():moreView())}
+  if(t==="quiz")return render(quizView());
+  render(t==="lessons"?lessonsView():topbar()+(t==="materials"?materialsView():t==="curator"?curatorView():moreView()))}
 document.addEventListener("click",e=>{
   const a=e.target.closest("a[href^='https://t.me/']");
   if(a&&window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openTelegramLink){e.preventDefault();try{Telegram.WebApp.openTelegramLink(a.href)}catch(err){location.href=a.href}return}
   const t=e.target.closest(".tab"); if(t) return show(t.dataset.tab);
-  const ls=e.target.closest(".lesson,#go-next,#next-btn"); if(ls) return render(lessonView(+ls.dataset.n));
+  if(e.target.closest("#nav-b")) return history.back();
+  if(e.target.closest("#nav-f")) return history.forward();
+  const ls=e.target.closest(".lesson,#go-next,#next-btn"); if(ls){curL=+ls.dataset.n;return render(lessonView(curL))}
   if(e.target.closest("#back")) return show("lessons");
-  const d=e.target.closest("#done-btn"); if(d){const n=+d.dataset.n;done.has(n)?done.delete(n):done.add(n);save();return render(lessonView(n))}
+  const d=e.target.closest("#done-btn"); if(d){const n=+d.dataset.n,y=window.scrollY;done.has(n)?done.delete(n):done.add(n);save();render(lessonView(n));window.scrollTo(0,y);return}
   if(e.target.closest("#reset")){done=new Set();save();return show("more")}
   if(e.target.closest("#offer-btn")) return show("more");
   if(e.target.closest("#go-log")){Diary.startLog();return show("diary")}
   if(e.target.closest("#go-diary")) return show("diary");
+  if(e.target.closest("#cbtn")){cOpen=!cOpen;const y=window.scrollY;show(tab);window.scrollTo(0,y);return}
+  const ci=e.target.closest("[data-ci]"); if(ci&&!e.target.closest("a")){ci.classList.toggle("open");return}
+  if(e.target.closest("#go-quiz")){qmode="view";return show("quiz")}
+  if(e.target.closest("#q-login")) return show("diary");
+  if(e.target.closest("#q-new")){qmode="form";qd={};return render(quizView())}
+  if(e.target.closest("#q-cancel")){qmode="view";return render(quizView())}
+  const qp=e.target.closest("[data-qp]"); if(qp){const y=window.scrollY;qd[qp.dataset.qp]=qd[qp.dataset.qp]===+qp.dataset.v?undefined:+qp.dataset.v;render(quizView());window.scrollTo(0,y);return}
+  if(e.target.closest("#q-save")&&!qbusy){qbusy=true;render(quizView());Diary.api("quizsave",{a:qd}).then(d=>{qbusy=false;if(d.error){render(quizView());return}QZ=d;qmode="view";render(quizView())}).catch(()=>{qbusy=false;render(quizView())});return}
+  const hd=e.target.closest("[data-hday]"); if(hd){hday=hd.dataset.hday;return rerenderHabits()}
+  const hb=e.target.closest("[data-habit]"); if(hb){const x=HAB[+hb.dataset.habit],a=(HD[hday]||[]).filter(y=>HAB.includes(y));HD[hday]=a.includes(x)?a.filter(y=>y!==x):a.concat(x);hsave();return rerenderHabits()}
   if(tab==="diary") Diary.click(e);
 });
-document.addEventListener("input",e=>{if(tab==="diary")Diary.input(e)});
+document.addEventListener("input",e=>{if(tab==="diary")Diary.input(e);const q=e.target.dataset&&e.target.dataset.qa;if(q)qd[q]=e.target.value.trim()});
 Diary.init(DATA,{render,esc,view});
-show(QS.get("tab")==="diary"?"diary":"lessons");
+if(PV&&QS.get("first")){const f=L.find(l=>l.n>=1&&!l.locked)||L[0];tab="lessons";curL=f.n;render(lessonView(f.n))}else show(QS.get("tab")==="diary"?"diary":"lessons");
+NAVOFF=false;lastKey=JSON.stringify(scr());try{history.replaceState({s:scr(),i:0,y:0},"")}catch(e){}navUI();
 }
 </script>
 <script>
@@ -422,7 +606,7 @@ show(QS.get("tab")==="diary"?"diary":"lessons");
   const view=document.getElementById("view");
   view.innerHTML='<p style="text-align:center;color:var(--muted);padding:60px 0">Загружаю уроки…</p>';
   const fail=()=>{view.innerHTML='<section class="card" style="margin-top:24px"><h2>Доступ не найден</h2><p>Кабинет открывается кнопкой «Открыть кабинет» в закреплённом посте твоего закрытого канала.</p></section>'};
-  fetch(API,{method:"POST",body:JSON.stringify({c:C,t:T,init:INIT,me:Diary.tok()})}).then(r=>r.json()).then(d=>{if(!d||d.error)return fail();boot(d)}).catch(fail);
+  fetch(API,{method:"POST",body:JSON.stringify({c:C,t:T,init:INIT,me:Diary.tok(),pv:QS.get("pv")?1:0,from:QS.get("from")||""})}).then(r=>r.json()).then(d=>{if(!d||d.error)return fail();boot(d)}).catch(fail);
 })();
 </script>
 
