@@ -106,6 +106,7 @@ nav .in{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(5,1
 .setrow .n{font-family:var(--serif);font-size:18px;color:var(--muted);text-align:center}
 .zrow{grid-column:2 / -1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
 .pill{appearance:none;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 11px;cursor:pointer;min-width:38px}
+.pill.face{font-size:20px;padding:4px 8px;line-height:1.2}
 .pill.on{background:var(--sage);border-color:var(--sage);color:var(--on-sage)}
 .hint{font-size:13px;color:var(--muted);background:var(--blush);border-radius:14px;padding:10px 12px;margin:0}
 .last{font-size:12px;color:var(--rose);font-weight:600}
@@ -221,7 +222,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1204d";
+const VER="1205a";
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
 <script>
@@ -244,7 +245,9 @@ function toast(t){const d=document.createElement("div");d.className="toast";d.te
 let EXG=[];
 function init(DATA,u){U=u;EX=DATA.exercises||[];EXG=DATA.exGroups||EX.map(n=>[n,"Упражнения"]);if(DATA.me){ME=DATA.me;setTok(ME.tok)}}
 function summary(){return "Как твоя сила растёт со временем"}
-function startLog(){mode="log";draft={date:today(),ex:[{name:"",sets:[newSet()]}],e1:"",e2:"",note:""}}
+const FACES=["😣","🙁","😐","🙂","😄"], SY=["приливы","суставы","туман в голове","раздражительность","всё спокойно"];
+const blank=rest=>({date:today(),rest:rest,ex:rest?[]:[{name:"",sets:[newSet()]}],e1:"",e2:"",m1:"",m2:"",st:"",sl:"",rpe:"",sy:[],word:"",win:"",note:""});
+function startLog(){mode="log";draft=blank(false)}
 function show(){
   if(!ME) return U.render(loginView());
   if(mode==="log") return U.render(logView());
@@ -273,7 +276,7 @@ function loginView(){
 }
 /* ---------- прогресс ---------- */
 function best(w,name){let b=null;w.ex.filter(e=>e.name===name).forEach(e=>e.sets.forEach(s=>{if(!b||s.w>b.w||(s.w===b.w&&s.r>b.r))b=s}));return b}
-function streak(L){const ws=new Set(L.map(w=>wk(w.date)));let k=wk(today());if(!ws.has(k))k--;let n=0;while(ws.has(k)){n++;k--}return n}
+function streak(L){L=L.filter(w=>w.ex.length);const ws=new Set(L.map(w=>wk(w.date)));let k=wk(today());if(!ws.has(k))k--;let n=0;while(ws.has(k)){n++;k--}return n}
 function chart(pts,useW){
   if(pts.length<2) return "";
   const W=320,H=110,pl=34,pr=10,pt=12,pb=22,vals=pts.map(p=>useW?p.w:p.r);
@@ -289,15 +292,16 @@ function chart(pts,useW){
 }
 function progressView(L,ro){
   const e=U.esc, from=per?dnum(today())-per+1:-1e9, P=L.filter(w=>dnum(w.date)>=from);
-  const sets=P.reduce((a,w)=>a+w.ex.reduce((b,x)=>b+x.sets.length,0),0);
+  const sets=P.reduce((a,w)=>a+w.ex.reduce((b,x)=>b+x.sets.length,0),0), PT=P.filter(w=>w.ex.length);
   let h=head();
   if(ro) h+=`<button class="back" id="d-back">‹ Все участницы</button><h1 style="font-size:24px">${e(who.name||"Участница")}</h1>${who.course?`<p class="empty" style="margin:-8px 0 0">${e(who.course)}${who.contact?" · "+e(who.contact):""}</p>`:""}`;
-  else h+=`<button class="btn" id="d-new" style="align-self:stretch">+ Записать тренировку</button>`;
+  else h+=`<button class="btn" id="d-new" style="align-self:stretch">+ Записать тренировку</button><button class="btn ghost" id="d-rest" style="align-self:stretch">+ День без тренировки</button>`;
   if(!L.length) return h+`<section class="card"><p style="margin:0">${ro?"Она пока не записала ни одной тренировки.":"Здесь появится твой прогресс. Запиши первую тренировку: упражнения, вес, повторы. Это займёт минуту."}</p></section>`;
   h+=`<div class="seg">${[[7,"Неделя"],[30,"Месяц"],[90,"3 месяца"],[0,"Всё"]].map(([d,t])=>`<button data-per="${d}" class="${per===d?"on":""}">${t}</button>`).join("")}</div>
-  <div class="stats"><div class="stat"><b>${P.length}</b><span>${plural(P.length,"тренировка","тренировки","тренировок").replace(/^\d+ /,"")}</span></div>
+  <div class="stats"><div class="stat"><b>${PT.length}</b><span>${plural(PT.length,"тренировка","тренировки","тренировок").replace(/^\d+ /,"")}</span></div>
   <div class="stat"><b>${sets}</b><span>${plural(sets,"подход","подхода","подходов").replace(/^\d+ /,"")}</span></div>
   <div class="stat"><b>${streak(L)}</b><span>${plural(streak(L),"неделя","недели","недель").replace(/^\d+ /,"")} подряд</span></div></div>`;
+  h+=moodCard(P);
   const names=[...new Set([].concat(...P.map(w=>w.ex.map(x=>x.name))))];
   names.sort((a,b)=>P.filter(w=>w.ex.some(x=>x.name===b)).length-P.filter(w=>w.ex.some(x=>x.name===a)).length);
   if(names.length) h+=`<h2 style="font-size:18px">Как растут результаты</h2>`;
@@ -315,9 +319,23 @@ function progressView(L,ro){
   P.slice().reverse().forEach(w=>{
     h+=`<div class="hist"><div class="d"><span>${fd(w.date)}</span>${ro?"":`<button class="link ${delAsk===w.id?"warn":""}" data-del="${e(w.id)}">${delAsk===w.id?"Точно удалить?":"удалить"}</button>`}</div>`+
     w.ex.map(x=>`<p><b>${e(x.name)}:</b> ${x.sets.map(s=>(s.w?String(s.w).replace(".",",")+"×":"")+s.r).join(", ")}${x.sets[0].z?` <small>(в запасе ${e(x.sets[x.sets.length-1].z)})</small>`:""}</p>`).join("")+
-    (w.e1||w.e2?`<small>Энергия: до ${w.e1||"—"}, после ${w.e2||"—"} из 5</small>`:"")+(w.note?`<small>${e(w.note)}</small>`:"")+`</div>`;
+    (w.ex.length?"":`<p><b>День без тренировки</b></p>`)+(w.m1||w.m2?`<small>Настроение: ${w.m1?FACES[w.m1-1]:"—"}${w.m2?" → "+FACES[w.m2-1]:""}</small>`:"")+
+    (w.e1||w.e2?`<small>Энергия: до ${w.e1||"—"}${w.ex.length?", после "+(w.e2||"—"):""} из 5</small>`:"")+(w.sl?`<small>Сон: ${e(String(w.sl).replace(".",","))} ч</small>`:"")+(w.st?`<small>Стресс: ${w.st} из 5</small>`:"")+(w.rpe?`<small>Тяжесть: ${w.rpe} из 10</small>`:"")+((w.sy||[]).length?`<small>Беспокоило: ${e(w.sy.join(", "))}</small>`:"")+(w.word?`<small>Слово о себе: «${e(w.word)}»</small>`:"")+(w.win?`<small>Победа: ${e(w.win)}</small>`:"")+(w.note?`<small>${e(w.note)}</small>`:"")+`</div>`;
   });
   if(!P.length) h+=`<p class="empty" style="margin:0">За этот период тренировок нет.</p>`;
+  return h+`</section>`;
+}
+/* Настроение и победы: связь тренировок и самочувствия */
+function moodCard(P){
+  const e=U.esc, avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length*10)/10:null, f=x=>String(x).replace(".",",");
+  const tr=P.filter(w=>w.ex.length&&w.m1&&w.m2), up=tr.filter(w=>w.m2>w.m1).length;
+  const mt=avg(P.filter(w=>w.ex.length).map(w=>w.m2||w.m1).filter(Boolean)), mr=avg(P.filter(w=>!w.ex.length).map(w=>w.m1).filter(Boolean));
+  const wins=P.filter(w=>w.win||w.word).slice(-5).reverse();
+  if(!tr.length&&(mt==null||mr==null)&&!wins.length) return "";
+  let h=`<h2 style="font-size:18px">Как тренировки влияют на тебя</h2><section class="card" style="display:flex;flex-direction:column;gap:10px;background:#FBF1D3;border-color:#EFDDA4">`;
+  if(tr.length) h+=`<p style="margin:0">После тренировки настроение стало лучше в <b>${up} из ${tr.length}</b> ${tr.length===1?"раза":"раз"}. В среднем было ${f(avg(tr.map(w=>w.m1)))}, стало <b>${f(avg(tr.map(w=>w.m2)))}</b> из 5.</p>`;
+  if(mt!=null&&mr!=null) h+=`<p style="margin:0">Настроение в дни с тренировкой: <b>${f(mt)}</b>, в дни без неё: <b>${f(mr)}</b> из 5.</p>`;
+  if(wins.length) h+=`<b style="font-size:15px">Мои победы</b>`+wins.map(w=>`<p style="margin:0"><span class="empty">${fd(w.date)}:</span> ${w.win?e(w.win):""}${w.word?` <i>«${e(w.word)}»</i>`:""}</p>`).join("");
   return h+`</section>`;
 }
 /* ---------- запись тренировки ---------- */
@@ -330,9 +348,9 @@ function logView(){
     (own.length?`<optgroup label="Мои упражнения">${own.map(n=>`<option ${x.name===n&&!x.custom?"selected":""}>${e(n)}</option>`).join("")}</optgroup>`:"")+
     groups.map(g=>`<optgroup label="${e(g)}">${EXG.filter(y=>y[1]===g).map(y=>`<option ${x.name===y[0]&&!x.custom?"selected":""}>${e(y[0])}</option>`).join("")}</optgroup>`).join("")+
     `<option value="__own" ${x.custom?"selected":""}>✏️ Своё упражнение…</option></select>`;
-  let h=`<button class="back" id="d-cancel">‹ Назад</button><h1 style="font-size:24px">Новая тренировка</h1>
+  let h=`<button class="back" id="d-cancel">‹ Назад</button><h1 style="font-size:24px">${d.rest?"День без тренировки":"Новая тренировка"}</h1>
   <label class="fld">Дата<input class="inp" type="date" data-f="date" value="${e(d.date)}" max="${today()}"></label>
-  <p class="hint">Метод СИЛА: 3–6 повторов, в запасе 3–4. До отказа не нужно. «В запасе» значит, сколько ещё повторов ты могла бы сделать.</p>`;
+  ${d.rest?`<p class="hint">Отдых тоже часть силы. Отметь, как ты сегодня: так ты увидишь, в какие дни тебе лучше.</p>`:`<p class="hint">Метод СИЛА: 3–6 повторов, в запасе 3–4. До отказа не нужно. «В запасе» значит, сколько ещё повторов ты могла бы сделать.</p>`}`;
   d.ex.forEach((x,i)=>{
     const l=x.name&&lastOf(x.name);
     h+=`<section class="card exb"><label class="fld">Упражнение ${i+1}${sel(x,i)}</label>${x.custom?`<input class="inp" data-f="name" data-i="${i}" value="${e(x.name)}" placeholder="Название упражнения">`:""}
@@ -342,10 +360,18 @@ function logView(){
       <div class="zrow">в запасе: ${Z.map(z=>`<button class="pill ${s.z===z?"on":""}" data-z="${z}" data-i="${i}" data-j="${j}">${z}</button>`).join("")}</div></div>`});
     h+=`<div class="row"><button class="btn ghost small" data-addset="${i}">+ подход</button>${d.ex.length>1?`<button class="link" data-rmex="${i}">убрать упражнение</button>`:""}</div></section>`;
   });
-  h+=`<button class="btn ghost" id="d-addex" style="align-self:stretch">+ ещё упражнение</button>
-  <section class="card exb"><b>Самочувствие (по желанию)</b>
-  ${[["e1","Энергия до тренировки"],["e2","Энергия после"]].map(([k,t])=>`<div class="fld">${t}<div class="zrow" style="grid-column:auto">${[1,2,3,4,5].map(v=>`<button class="pill ${d[k]===v?"on":""}" data-en="${k}" data-v="${v}">${v}</button>`).join("")}</div></div>`).join("")}
-  <label class="fld">Заметка<textarea class="inp" data-f="note" rows="2" placeholder="Как прошло, что заметила">${e(d.note)}</textarea></label></section>
+  h+=`${d.rest?"":`<button class="btn ghost" id="d-addex" style="align-self:stretch">+ ещё упражнение</button>`}
+  ${(()=>{const pl=(k,n,lab)=>`<div class="fld">${lab}<div class="zrow" style="grid-column:auto">${Array.from({length:n},(_,i)=>i+1).map(v=>`<button class="pill ${d[k]===v?"on":""}" data-en="${k}" data-v="${v}">${v}</button>`).join("")}</div></div>`;
+    const fc=(k,lab)=>`<div class="fld">${lab}<div class="zrow" style="grid-column:auto">${FACES.map((f,i)=>`<button class="pill face ${d[k]===i+1?"on":""}" data-en="${k}" data-v="${i+1}" aria-label="${i+1} из 5">${f}</button>`).join("")}</div></div>`;
+    let s=`<section class="card exb"><b>${d.rest?"Как ты сегодня":"До тренировки"}</b>
+    <label class="fld">Сон, часов<input class="inp" inputmode="decimal" data-f="sl" value="${e(d.sl||"")}" placeholder="например 7"></label>
+    ${fc("m1","Настроение")}${pl("e1",5,"Энергия (1 мало, 5 много)")}${pl("st",5,"Стресс дня (1 спокойно, 5 очень много)")}
+    <div class="fld">Сегодня беспокоит<div class="zrow" style="grid-column:auto">${SY.map(x=>`<button class="pill ${(d.sy||[]).includes(x)?"on":""}" data-sy="${e(x)}">${e(x)}</button>`).join("")}</div></div></section>`;
+    if(!d.rest) s+=`<section class="card exb"><b>После тренировки</b>${fc("m2","Настроение")}${pl("e2",5,"Энергия")}${pl("rpe",10,"Насколько тяжело было (1 легко, 10 предельно)")}</section>`;
+    return s+`<section class="card exb"><b>Для себя</b>
+    <label class="fld">Одно слово о себе сейчас<input class="inp" data-f="word" maxlength="40" value="${e(d.word||"")}" placeholder="сильная, спокойная, гордая…"></label>
+    <label class="fld">Маленькая победа: сегодня я смогла…<input class="inp" data-f="win" maxlength="300" value="${e(d.win||"")}" placeholder="подняла сумки без боли в спине"></label>
+    <label class="fld">Заметка<textarea class="inp" data-f="note" rows="2" placeholder="${d.rest?"Что я сделала для тела: дыхание, прогулка, растяжка…":"Как прошло, что заметила"}">${e(d.note)}</textarea></label></section>`})()}
   <p class="empty" id="d-err" style="margin:0;color:#9A5B4F"></p>
   <button class="btn" id="d-save" style="align-self:stretch">${busy?"Сохраняю…":"Сохранить тренировку"}</button>`;
   return h;
@@ -366,7 +392,7 @@ function peopleView(){
 function syncInputs(){
   if(!draft)return; document.querySelectorAll("[data-f]").forEach(el=>{
     const f=el.dataset.f,i=+el.dataset.i,j=+el.dataset.j;
-    if(f==="date")draft.date=el.value; else if(f==="note")draft.note=el.value; else if(f==="name")draft.ex[i].name=el.value.trim(); else draft.ex[i].sets[j][f]=el.value.trim();
+    if(f==="date")draft.date=el.value; else if(["note","sl","word","win"].includes(f))draft[f]=el.value; else if(f==="name")draft.ex[i].name=el.value.trim(); else draft.ex[i].sets[j][f]=el.value.trim();
   });
 }
 function input(e){
@@ -378,7 +404,9 @@ function click(e){
   let b;
   if((b=g("[data-mode]"))){mode=b.dataset.mode;people=null;return show()}
   if((b=g("[data-per]"))){per=+b.dataset.per;return show()}
-  if(g("#d-new")){mode="log";draft={date:today(),ex:[{name:"",sets:[newSet()]}],e1:"",e2:"",note:""};return show()}
+  if(g("#d-new")){mode="log";draft=blank(false);return show()}
+  if(g("#d-rest")){mode="log";draft=blank(true);return show()}
+  if((b=g("[data-sy]"))){syncInputs();const s=b.dataset.sy,a=draft.sy||[],calm="всё спокойно";draft.sy=a.includes(s)?a.filter(x=>x!==s):s===calm?[calm]:a.filter(x=>x!==calm).concat(s);return rerenderLog()}
   if(g("#d-cancel")){mode="me";return show()}
   if(g("#d-back")){mode="people";return show()}
   if((b=g("[data-addset]"))){syncInputs();const x=draft.ex[+b.dataset.addset],p=x.sets[x.sets.length-1];x.sets.push({w:p.w,r:p.r,z:p.z});return rerenderLog()}
@@ -388,12 +416,13 @@ function click(e){
   if((b=g("[data-en]"))){syncInputs();const k=b.dataset.en,v=+b.dataset.v;draft[k]=draft[k]===v?"":v;return rerenderLog()}
   if(g("#d-save")&&!busy){
     syncInputs();
-    const w={date:draft.date,e1:draft.e1,e2:draft.e2,note:draft.note,ex:draft.ex.map(x=>({name:x.name,sets:x.sets.filter(s=>+s.r>0).map(s=>({w:+String(s.w||0).replace(",",".")||0,r:+s.r,z:s.z}))})).filter(x=>x.name&&x.sets.length)};
+    const w={date:draft.date,e1:draft.e1,e2:draft.e2,m1:draft.m1,m2:draft.m2,st:draft.st,sl:String(draft.sl||"").replace(",","."),rpe:draft.rpe,sy:draft.sy||[],word:draft.word,win:draft.win,note:draft.note,ex:draft.ex.map(x=>({name:x.name,sets:x.sets.filter(s=>+s.r>0).map(s=>({w:+String(s.w||0).replace(",",".")||0,r:+s.r,z:s.z}))})).filter(x=>x.name&&x.sets.length)};
     const err=document.getElementById("d-err");
-    if(!w.ex.length){err.textContent="Добавь хотя бы одно упражнение и количество повторов.";return}
+    if(draft.ex.some(x=>x.name)&&!w.ex.length){err.textContent="Впиши количество повторов хотя бы в одном подходе.";return}
+    if(!w.ex.length&&!(w.m1||w.e1||w.st||w.sl||w.word||w.win||w.note)){err.textContent="Отметь хотя бы что-то: настроение, сон или победу дня.";return}
     busy=true;rerenderLog();
     api("log",{w:w}).then(d=>{busy=false;if(d.error){rerenderLog();document.getElementById("d-err").textContent="Не сохранилось. Попробуй ещё раз.";return}
-      mode="me";list=null;draft=null;toast("Тренировка записана 💪");show()}).catch(()=>{busy=false;rerenderLog();document.getElementById("d-err").textContent="Нет связи. Попробуй ещё раз."});
+      mode="me";list=null;draft=null;toast(w.ex.length?"Тренировка записана 💪":"День записан 🌿");show()}).catch(()=>{busy=false;rerenderLog();document.getElementById("d-err").textContent="Нет связи. Попробуй ещё раз."});
     return;
   }
   if((b=g("[data-del]"))){const id=b.dataset.del;if(delAsk!==id){delAsk=id;return show()}
