@@ -184,6 +184,13 @@ body.pv nav{display:none}
 .lesson.locked{opacity:.75}
 .lesson.locked .num{background:var(--line)}
 /* что дальше */
+.news{background:#E1EEDB;border:1px solid #C5DDBC;display:flex;flex-direction:column;gap:6px}
+.news p{margin:0;font-size:15px}.news a{color:#3A7D3A;font-weight:700}
+.shop h2{font-size:20px;margin:8px 2px 0}.shop>p{margin:0 2px;color:var(--muted);font-size:14px}
+.pitem{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.pitem b{font-size:16px;line-height:1.3}.pitem small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+.pitem .lock{font-size:12px;color:#7A3E38;font-weight:700}
+.pitem .row{justify-content:flex-start;gap:8px;flex-wrap:wrap}
 .nextc{background:#FBF1D3;border:1px solid #EFDDA4;display:flex;flex-direction:column;gap:6px}
 .nextc h3{font-size:18px}
 .nextc p{margin:0;color:var(--muted);font-size:14px}
@@ -221,7 +228,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1204d";
+const VER="1213a";
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
 <script>
@@ -421,12 +428,24 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e)
 const view=document.getElementById("view");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nextLesson=()=>L.find(l=>!done.has(l.n)&&!l.locked);
-const modName=m=>DATA.unit==="week"?"Неделя "+m:"День "+m;
+const modName=m=>DATA.unit==="week"?"Неделя "+m:DATA.unit==="part"?"Раздел "+m:"День "+m;
+const FREE=DATA.course==="free";
 
+function newsCard(){if(!SETTINGS.news)return "";
+  return `<section class="card news"><span class="eyebrow">🔔 Новое${SETTINGS.newsDate?" · "+esc(SETTINGS.newsDate):""}</span><p>${esc(SETTINGS.news)}</p>${SETTINGS.newsUrl?`<a href="${esc(SETTINGS.newsUrl)}" target="_blank" rel="noopener">Смотреть ›</a>`:""}</section>`}
+/* Бесплатный кабинет: открытые материалы + все курсы Лены с замком */
+function shopView(){
+  const it=x=>{const hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c);
+    if(!hasL) return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.sub||"")}</small></b><span class="lock">Скоро старт</span><div class="row"><a class="btn ghost small" href="${bot("w_"+x.c)}" target="_blank" rel="noopener" style="text-decoration:none">Сообщить о старте</a></div></div>`;
+    return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small></b><span class="lock">🔒 Откроется после покупки</span><div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Программа</a><a class="btn ghost small" href="${linkPv(x.c,1)}" style="text-decoration:none">Первые уроки</a>${x.buy?`<a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a>`:""}</div></div>`};
+  const g=(t,xs)=>xs.length?`<h2>${t}</h2>`+xs.map(it).join(""):"";
+  return `<section class="shop" style="display:flex;flex-direction:column;gap:10px">${g("Курсы Лены",CAT.filter(x=>x.group==="Сила"))}${g("Мини-курсы",CAT.filter(x=>x.group!=="Сила"))}</section>`;
+}
 function lessonsView(){
   const nx=nextLesson(), pct=Math.round(done.size/L.length*100);
   let h=topbar()+(PV?pvTop():"")+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p>
   <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div>${done.size} из ${L.length}</div></section>`;
+  if(FREE)h=topbar()+newsCard()+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p></section>`;
   if(!PV){h+=habitsCard();
   h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывай вес и повторы после каждой тренировки и смотри, как растёт твоя сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;}
   if(nx) h+=`<section class="card cont"><span class="eyebrow">Продолжить</span><h2>${esc(nx.title)}</h2><span class="next">${modName(nx.m)} · ${esc(nx.mod)}${nx.dur?" · "+esc(nx.dur):""}</span><button class="btn" id="go-next" data-n="${nx.n}">Продолжить</button></section>`;
@@ -441,6 +460,7 @@ function lessonsView(){
     }
     h+=`</section>`;
   }
+  if(FREE) return h+shopView()+footBtns();
   if(!nx&&!PV) h+=offerCard();
   return h+nextCard()+(PV?`<section class="pvbar"><p>Понравилось? Все уроки откроются сразу после оплаты.</p><div class="row"><span></span>${buyBtn()}</div></section>`+pvSticky():footBtns());
 }
@@ -455,7 +475,7 @@ const bot=x=>"https://t.me/Sila_kabinet_bot?start="+x;
 let cOpen=false;
 function topbar(){
   const chev=`<svg viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-  return `<header class="topbar"><div class="tb-name"><span class="eyebrow">${PV?"Знакомство с курсом":"Твой курс"}</span><h1>${esc(curName())}</h1></div>${CAT.length?`<button class="cbtn" id="cbtn" aria-expanded="${cOpen}">Другие курсы ${chev}</button>`:""}</header>`+(cOpen?cpanel():"");
+  return `<header class="topbar"><div class="tb-name"><span class="eyebrow">${FREE?"Бесплатный кабинет":PV?"Знакомство с курсом":"Твой курс"}</span><h1>${esc(FREE?SETTINGS.title:curName())}</h1></div>${CAT.length&&!FREE?`<button class="cbtn" id="cbtn" aria-expanded="${cOpen}">Другие курсы ${chev}</button>`:""}</header>`+(cOpen?cpanel():"");
 }
 function citem(x){
   const own=x.c===ME_C||OWN[x.c], hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c);
@@ -475,7 +495,7 @@ function pvTop(){const open=L.filter(l=>!l.locked).length;
 function pvSticky(){return PV?`<div class="pvsticky"><div class="in"><b>${esc(curName())}</b>${buyBtn()}</div></div>`:""}
 /* Что дальше: один следующий шаг по лестнице Силы с учётом купленного */
 function nextCard(){
-  if(PV) return "";
+  if(PV||FREE) return "";
   const own=c=>c===DATA.course||OWN[c], L2=["prep","start","pro3","pro6","pro12"];
   let i=-1; L2.forEach((c,k)=>{if(own(c))i=k});
   const x=CAT.find(y=>y.c===L2[i+1]); if(!x||!x.buy) return "";
