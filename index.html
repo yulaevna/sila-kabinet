@@ -228,7 +228,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1213a";
+const VER="1213b";
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
 <script>
@@ -435,7 +435,7 @@ function newsCard(){if(!SETTINGS.news)return "";
   return `<section class="card news"><span class="eyebrow">🔔 Новое${SETTINGS.newsDate?" · "+esc(SETTINGS.newsDate):""}</span><p>${esc(SETTINGS.news)}</p>${SETTINGS.newsUrl?`<a href="${esc(SETTINGS.newsUrl)}" target="_blank" rel="noopener">Смотреть ›</a>`:""}</section>`}
 /* Бесплатный кабинет: открытые материалы + все курсы Лены с замком */
 function shopView(){
-  const it=x=>{const hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c);
+  const it=x=>{const hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c)&&!!x.buy;
     if(!hasL) return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.sub||"")}</small></b><span class="lock">Скоро старт</span><div class="row"><a class="btn ghost small" href="${bot("w_"+x.c)}" target="_blank" rel="noopener" style="text-decoration:none">Сообщить о старте</a></div></div>`;
     return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small></b><span class="lock">🔒 Откроется после покупки</span><div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Программа</a><a class="btn ghost small" href="${linkPv(x.c,1)}" style="text-decoration:none">Первые уроки</a>${x.buy?`<a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a>`:""}</div></div>`};
   const g=(t,xs)=>xs.length?`<h2>${t}</h2>`+xs.map(it).join(""):"";
