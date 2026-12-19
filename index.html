@@ -208,6 +208,15 @@ body.pv nav{display:none}
 .navar button{appearance:none;font:inherit;font-size:14px;font-weight:700;color:var(--sage);background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer;min-height:40px}
 .navar button:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.tcard h2{font-size:20px}
+.tcard p{margin:0;color:var(--muted)}
+.zrow{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+.zrow:last-of-type{border-bottom:0}
+.zrow b{flex:1;font-weight:600}
+.zrow span{color:var(--muted);font-variant-numeric:tabular-nums}
+.zdot{flex:0 0 12px;height:12px;border-radius:50%}
+.zb{display:inline-flex;align-self:flex-start;width:fit-content;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;margin-top:4px}
+.zleg{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
 </style>
 
 </head><body>
@@ -228,7 +237,8 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1213b";
+const VER="1219a";
+const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
 <script>
@@ -430,6 +440,17 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const nextLesson=()=>L.find(l=>!done.has(l.n)&&!l.locked);
 const modName=m=>DATA.unit==="week"?"Неделя "+m:DATA.unit==="part"?"Раздел "+m:"День "+m;
 const FREE=DATA.course==="free";
+/* Тест «Самодиагностика»: результаты в кабинете и подсветка курсов цветами зон */
+const TS=DATA.test||null, ZC={red:"#C97B63",yellow:"#E3B95B",green:"#6BA84F"}, ZBG={red:"#F6E3DC",yellow:"#FBF1D3",green:"#E4F0DC"}, ZT={red:"#8A4A36",yellow:"#7A5B12",green:"#3F6B2C"};
+const ZN={red:"красная зона",yellow:"жёлтая зона",green:"зелёная зона"};
+const zOf=c=>{if(!TS||!TS.done||!TS.zones)return null;const z=TS.zones.find(x=>x.c===c);return z?z.zone:null};
+const zr=c=>({red:0,yellow:1,green:2})[zOf(c)]??3;
+const zsort=xs=>xs.slice().sort((a,b)=>zr(a.c)-zr(b.c));
+const zb=c=>{const z=zOf(c);if(!z)return "";const t=z==="red"?"Рекомендую тебе: ":z==="yellow"?"Стоит подтянуть: ":"";return `<span class="zb" style="background:${ZBG[z]};color:${ZT[z]}"><i class="zdot" style="background:${ZC[z]};flex-basis:8px;height:8px"></i>${t}${ZN[z]} по тесту</span>`};
+function testCard(){if(!TS||!TS.link)return "";
+  if(!TS.done) return `<section class="card tcard" style="background:#FBF1D3;border-color:#EFDDA4"><span class="eyebrow" style="color:#7A5B12">Самодиагностика · бесплатно</span><h2>Пройди тест</h2><p>${TS.wait?"Ответы получены, результат появится здесь через пару минут. Нажми «Обновить».":"Проверка готовности тела к силовым тренировкам. 12 сфер здоровья. Результат появится прямо здесь, а нужные тебе курсы подсветятся цветом."}</p><div class="row"><a class="btn small" href="${esc(TS.link)}" target="_blank" rel="noopener" style="text-decoration:none">Пройти тест</a><button class="btn ghost small" id="t-reload">Я прошла, обновить</button></div></section>`;
+  const rows=(TS.zones||[]).slice().sort((a,b)=>({red:0,yellow:1,green:2}[a.zone])-({red:0,yellow:1,green:2}[b.zone])).map(z=>`<div class="zrow"><i class="zdot" style="background:${ZC[z.zone]||"#ccc"}"></i><b>${esc(z.name)}</b><span>${esc(z.pct||"")}</span></div>`).join("");
+  return `<section class="card tcard"><span class="eyebrow">Мой тест${TS.date?" · "+esc(String(TS.date).replace(/^(\d{4})-(\d\d)-(\d\d)$/,"$3.$2.$1")):""}</span><h2>${esc(TS.verdict||"Результаты теста")}</h2>${TS.total?`<p>Общий результат: ${esc(TS.total)}</p>`:""}<div>${rows}</div><div class="zleg"><span><span style="color:${ZC.red}">● красная</span> = начать с этого</span><span><span style="color:#B08A2E">● жёлтая</span> = подтянуть</span><span><span style="color:${ZC.green}">● зелёная</span> = всё хорошо</span></div><a href="${esc(TS.link)}" target="_blank" rel="noopener" style="color:var(--sage);font-weight:700">Пройти тест заново ›</a></section>`}
 
 function newsCard(){if(!SETTINGS.news)return "";
   return `<section class="card news"><span class="eyebrow">🔔 Новое${SETTINGS.newsDate?" · "+esc(SETTINGS.newsDate):""}</span><p>${esc(SETTINGS.news)}</p>${SETTINGS.newsUrl?`<a href="${esc(SETTINGS.newsUrl)}" target="_blank" rel="noopener">Смотреть ›</a>`:""}</section>`}
@@ -437,15 +458,16 @@ function newsCard(){if(!SETTINGS.news)return "";
 function shopView(){
   const it=x=>{const hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c)&&!!x.buy;
     if(!hasL) return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.sub||"")}</small></b><span class="lock">Скоро старт</span><div class="row"><a class="btn ghost small" href="${bot("w_"+x.c)}" target="_blank" rel="noopener" style="text-decoration:none">Сообщить о старте</a></div></div>`;
-    return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small></b><span class="lock">🔒 Откроется после покупки</span><div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Программа</a><a class="btn ghost small" href="${linkPv(x.c,1)}" style="text-decoration:none">Первые уроки</a>${x.buy?`<a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a>`:""}</div></div>`};
+    return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small></b>${zb(x.c)}<span class="lock">🔒 Откроется после покупки</span><div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Программа</a><a class="btn ghost small" href="${linkPv(x.c,1)}" style="text-decoration:none">Первые уроки</a>${x.buy?`<a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a>`:""}</div></div>`};
   const g=(t,xs)=>xs.length?`<h2>${t}</h2>`+xs.map(it).join(""):"";
-  return `<section class="shop" style="display:flex;flex-direction:column;gap:10px">${g("Курсы Лены",CAT.filter(x=>x.group==="Сила"))}${g("Мини-курсы",CAT.filter(x=>x.group!=="Сила"))}</section>`;
+  return `<section class="shop" style="display:flex;flex-direction:column;gap:10px">${g("Курсы Лены",CAT.filter(x=>x.group==="Сила"))}${g("Мини-курсы",zsort(CAT.filter(x=>x.group!=="Сила")))}</section>`;
 }
 function lessonsView(){
   const nx=nextLesson(), pct=Math.round(done.size/L.length*100);
   let h=topbar()+(PV?pvTop():"")+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p>
   <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div>${done.size} из ${L.length}</div></section>`;
   if(FREE)h=topbar()+newsCard()+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p></section>`;
+  if(!PV)h+=testCard();
   if(!PV){h+=habitsCard();
   h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывай вес и повторы после каждой тренировки и смотри, как растёт твоя сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;}
   if(nx) h+=`<section class="card cont"><span class="eyebrow">Продолжить</span><h2>${esc(nx.title)}</h2><span class="next">${modName(nx.m)} · ${esc(nx.mod)}${nx.dur?" · "+esc(nx.dur):""}</span><button class="btn" id="go-next" data-n="${nx.n}">Продолжить</button></section>`;
@@ -481,12 +503,12 @@ function citem(x){
   const own=x.c===ME_C||OWN[x.c], hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c);
   if(own) return `<div class="citem own" data-ci><b>${esc(x.name)}<small>Твой курс</small></b><div class="cacts"><a href="${linkOwn(x.c)}">Перейти в курс</a></div></div>`;
   if(!hasL) return `<div class="citem soon" data-ci><b>${esc(x.name)}<small>Скоро старт</small></b><div class="cacts"><a href="${bot("w_"+x.c)}" target="_blank" rel="noopener">Сообщить о старте</a></div></div>`;
-  return `<div class="citem buy" data-ci><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small></b><div class="cacts"><a href="${linkPv(x.c)}">Посмотреть программу</a><a href="${linkPv(x.c,1)}">Первые уроки</a></div></div>`;
+  return `<div class="citem buy" data-ci><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small>${zb(x.c)}</b><div class="cacts"><a href="${linkPv(x.c)}">Посмотреть программу</a><a href="${linkPv(x.c,1)}">Первые уроки</a></div></div>`;
 }
 function cpanel(){
   const rest=CAT.filter(x=>x.c!==DATA.course), own=x=>x.c===ME_C||OWN[x.c];
   const grp=(t,xs)=>xs.length?`<h4>${t}</h4>`+xs.map(citem).join(""):"";
-  return `<div class="cpanel">${grp("Мои курсы",rest.filter(own))}${grp("Сила",rest.filter(x=>!own(x)&&x.group==="Сила"))}${grp("Мини-курсы",rest.filter(x=>!own(x)&&x.group!=="Сила"))}</div>`;
+  return `<div class="cpanel">${grp("Мои курсы",rest.filter(own))}${grp("Сила",rest.filter(x=>!own(x)&&x.group==="Сила"))}${grp("Мини-курсы",zsort(rest.filter(x=>!own(x)&&x.group!=="Сила")))}</div>`;
 }
 const me_=()=>CAT.find(x=>x.c===DATA.course)||{};
 function buyBtn(cls){const x=me_();return x.buy?`<a class="btn pink ${cls||""}" href="${esc(x.buy)}" target="_blank" rel="noopener">Купить курс</a>`:`<a class="btn pink ${cls||""}" href="${bot("w_"+DATA.course)}" target="_blank" rel="noopener">Хочу этот курс</a>`}
@@ -604,6 +626,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#go-diary")) return show("diary");
   if(e.target.closest("#cbtn")){cOpen=!cOpen;const y=window.scrollY;show(tab);window.scrollTo(0,y);return}
   const ci=e.target.closest("[data-ci]"); if(ci&&!e.target.closest("a")){ci.classList.toggle("open");return}
+  if(e.target.closest("#t-reload")){location.reload();return}
   if(e.target.closest("#go-quiz")){qmode="view";return show("quiz")}
   if(e.target.closest("#q-login")) return show("diary");
   if(e.target.closest("#q-new")){qmode="form";qd={};return render(quizView())}
@@ -626,7 +649,7 @@ NAVOFF=false;lastKey=JSON.stringify(scr());try{history.replaceState({s:scr(),i:0
   const view=document.getElementById("view");
   view.innerHTML='<p style="text-align:center;color:var(--muted);padding:60px 0">Загружаю уроки…</p>';
   const fail=()=>{view.innerHTML='<section class="card" style="margin-top:24px"><h2>Доступ не найден</h2><p>Кабинет открывается кнопкой «Открыть кабинет» в закреплённом посте твоего закрытого канала.</p></section>'};
-  fetch(API,{method:"POST",body:JSON.stringify({c:C,t:T,init:INIT,me:Diary.tok(),pv:QS.get("pv")?1:0,from:QS.get("from")||""})}).then(r=>r.json()).then(d=>{if(!d||d.error)return fail();boot(d)}).catch(fail);
+  fetch(API,{method:"POST",body:JSON.stringify({dev:DEV,c:C,t:T,init:INIT,me:Diary.tok(),pv:QS.get("pv")?1:0,from:QS.get("from")||""})}).then(r=>r.json()).then(d=>{if(!d||d.error)return fail();boot(d)}).catch(fail);
 })();
 </script>
 
