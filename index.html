@@ -225,6 +225,9 @@ body.pv nav{display:none}
 .fsub{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px}
 .faq{cursor:pointer}.faq p{display:none;margin:8px 0 0;color:var(--muted)}.faq.open p{display:block}
 .tcard p{margin:0;color:var(--muted)}
+.htab{width:100%;border-collapse:collapse;font-size:14px}.htab th,.htab td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.htab thead th{font-size:12px;color:var(--muted);text-align:center;font-weight:700}.htab thead small{display:block;font-weight:400}.htab td{text-align:center}.htab tbody th{font-weight:600}
+.hcell{display:inline-block;min-width:52px;padding:3px 8px;border-radius:10px;font-weight:700;font-size:13px}
+.hall{display:flex;flex-direction:column;gap:8px;margin-top:8px}.hrow{display:flex;align-items:center;gap:10px;font-size:14px}.hrow span{color:var(--muted)}.hdots{display:flex;gap:3px;margin-left:auto}.hdots .zdot{flex:0 0 8px;width:8px;height:8px}
 .zrow{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
 .zrow:last-of-type{border-bottom:0}
 .zrow b{flex:1;font-weight:600}
@@ -252,7 +255,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1220g";
+const VER="1220h";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -471,7 +474,16 @@ const zb=c=>{const z=zOf(c);if(!z)return "";const t=z==="red"?"Рекоменд�
 function testCard(){if(!TS||!TS.link)return "";
   if(!TS.done) return `<section class="card tcard" style="background:#FBF1D3;border-color:#EFDDA4"><span class="eyebrow" style="color:#7A5B12">Самодиагностика · бесплатно</span><h2>Пройдите тест</h2><p>${TS.wait?"Ответы получены, результат появится здесь через пару минут. Нажмите «Обновить».":"Проверка готовности тела к силовым тренировкам. 12 сфер здоровья. Результат появится прямо здесь, а нужные вам курсы подсветятся цветом."}</p><div class="row"><a class="btn small" href="${esc(TS.link)}" target="_blank" rel="noopener" style="text-decoration:none">Пройти тест</a><button class="btn ghost small" id="t-reload">Я прошла, обновить</button></div></section>`;
   const rows=(TS.zones||[]).slice().sort((a,b)=>({red:0,yellow:1,green:2}[a.zone])-({red:0,yellow:1,green:2}[b.zone])).map(z=>`<div class="zrow"><i class="zdot" style="background:${ZC[z.zone]||"#ccc"}"></i><b>${esc(z.name)}</b><span>${esc(z.pct||"")}</span></div>`).join("");
-  return `<section class="card tcard"><span class="eyebrow">Мой тест${TS.date?" · "+esc(String(TS.date).replace(/^(\d{4})-(\d\d)-(\d\d)$/,"$3.$2.$1")):""}</span><h2>${esc(TS.verdict||"Результаты теста")}</h2>${TS.total?`<p>Общий результат: ${esc(TS.total)}</p>`:""}<div>${rows}</div><div class="zleg"><span><span style="color:${ZC.red}">● красная</span> = начать с этого</span><span><span style="color:#B08A2E">● жёлтая</span> = подтянуть</span><span><span style="color:${ZC.green}">● зелёная</span> = всё хорошо</span></div><a href="${esc(TS.link)}" target="_blank" rel="noopener" style="color:var(--sage);font-weight:700">Пройти тест заново ›</a></section>`}
+  return `<section class="card tcard"><span class="eyebrow">Мой тест${TS.date?" · "+esc(String(TS.date).replace(/^(\d{4})-(\d\d)-(\d\d)$/,"$3.$2.$1")):""}</span><h2>${esc(TS.verdict||"Результаты теста")}</h2>${TS.total?`<p>Общий результат: ${esc(TS.total)}</p>`:""}<div>${rows}</div><div class="zleg"><span><span style="color:${ZC.red}">● красная</span> = начать с этого</span><span><span style="color:#B08A2E">● жёлтая</span> = подтянуть</span><span><span style="color:${ZC.green}">● зелёная</span> = всё хорошо</span></div>${(TS.hist||[]).length>1?`<button class="btn ghost small" id="go-thist" style="margin:12px 0 10px">📈 История результатов</button><br>`:""}<a href="${esc(TS.link)}" target="_blank" rel="noopener" style="color:var(--sage);font-weight:700">Пройти тест заново ›</a></section>`}
+function testHistView(){const H=(TS&&TS.hist)||[];if(!H.length)return `<button class="back" id="back">‹ Назад</button><p class="empty">Пока нет результатов.</p>`;
+  const f=H[0],l=H[H.length-1],fd=d=>esc(String(d).replace(/^(\d{4})-(\d\d)-(\d\d)$/,"$3.$2.$1"));
+  const cell=z=>z?`<td><span class="hcell" style="background:${ZBG[z.zone]||"#EEE"};color:${ZT[z.zone]||"inherit"}">${esc(z.pct||"—")}</span></td>`:"<td>—</td>";
+  const rows=(l.zones||[]).map(z=>`<tr><th>${esc(z.name)}</th>${cell((f.zones||[]).find(x=>x.name===z.name))}${cell(z)}</tr>`).join("");
+  const all=H.slice().reverse().map(h=>`<div class="hrow"><b>${fd(h.date)}</b><span>${esc(h.total||"")}</span><span class="hdots">${(h.zones||[]).map(z=>`<i class="zdot" style="background:${ZC[z.zone]||"#ccc"}"></i>`).join("")}</span></div>`).join("");
+  return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">История результатов</h1>
+  <section class="card"><span class="eyebrow">Общий результат</span><h2>${esc(f.total||"—")} → ${esc(l.total||"—")}</h2><p style="margin:4px 0 0;color:var(--muted)">Первый раз ${fd(f.date)}, последний ${fd(l.date)}. Всего прохождений: ${H.length}.</p></section>
+  <section class="card"><table class="htab"><thead><tr><th></th><th>${fd(f.date)}<small>первый</small></th><th>${fd(l.date)}<small>последний</small></th></tr></thead><tbody>${rows}</tbody></table></section>
+  ${H.length>2?`<section class="card"><span class="eyebrow">Все прохождения</span><div class="hall">${all}</div></section>`:""}`}
 
 function newsCard(){if(!SETTINGS.news)return "";
   return `<section class="card news"><span class="eyebrow">🔔 Новое${SETTINGS.newsDate?" · "+esc(SETTINGS.newsDate):""}</span><p>${esc(SETTINGS.news)}</p>${SETTINGS.newsUrl?`<a href="${esc(SETTINGS.newsUrl)}" target="_blank" rel="noopener">Смотреть ›</a>`:""}</section>`}
@@ -656,6 +668,7 @@ function show(t){tab=t;curL=0;document.querySelectorAll(".tab").forEach(b=>b.cla
   if(t==="diary"&&FREE)return render(topbar()+`<h1 style="font-size:24px">Дневник тренировок</h1><section class="card"><p style="margin:0">🔒 Дневник откроется после покупки курса. Здесь вы будете записывать вес и повторы и видеть, как растёт ваша сила.</p></section>`+shopView());
   if(t==="diary")return Diary.show();
   if(t==="quiz")return render(quizView());
+  if(t==="testhist")return render(testHistView());
   if(t==="habchart")return render(habChartView());if(t==="presale")return render(presaleView());if(t==="ai")return render(aiView());if(t==="curq")return render(curqView());
   render(t==="lessons"?lessonsView():topbar()+(t==="materials"?materialsView():t==="curator"?curatorView():moreView()))}
 document.addEventListener("click",e=>{
@@ -684,6 +697,7 @@ document.addEventListener("click",e=>{
   const hx=e.target.closest("[data-hdel]"); if(hx){HMY=HMY.filter(y=>y!==hx.dataset.hdel);hmsave();return rerenderHabits()}
   if(e.target.closest("#h-add")){const i=document.getElementById("h-new"),x=(i&&i.value||"").trim();if(x&&!HAB.includes(x)&&HAB.length<10){HMY.push(x);hmsave();rerenderHabits()}return}
   if(e.target.closest("#h-chart")) return show("habchart");
+  if(e.target.closest("#go-thist")) return show("testhist");
   if(e.target.closest("#go-presale")) return show("presale");
   if(e.target.closest("#go-ai")) return show("ai");
   if(e.target.closest("#go-curq")) return show("curq");
