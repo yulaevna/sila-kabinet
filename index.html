@@ -252,7 +252,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1220f";
+const VER="1220g";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -490,7 +490,7 @@ function lessonsView(){
   if(FREE)h=topbar()+newsCard()+presaleCard()+testCard()+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p></section>`;
   if(!PV&&!FREE)h+=testCard();
   if(!PV){h+=habitsCard();
-  h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывайте вес и повторы после каждой тренировки и смотрите, как растёт ваша сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;}
+  h+=FREE?`<section class="card"><span class="eyebrow">Дневник тренировок</span><h2>🔒 Откроется после покупки курса</h2><p style="margin:6px 0 0;color:var(--muted)">Записывайте вес и повторы после каждой тренировки и смотрите, как растёт ваша сила.</p></section>`:`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывайте вес и повторы после каждой тренировки и смотрите, как растёт ваша сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;}
   if(nx) h+=`<section class="card cont"><span class="eyebrow">Продолжить</span><h2>${esc(nx.title)}</h2><span class="next">${modName(nx.m)} · ${esc(nx.mod)}${nx.dur?" · "+esc(nx.dur):""}</span><button class="btn" id="go-next" data-n="${nx.n}">Продолжить</button></section>`;
   const mods=[...new Set(L.map(l=>l.m))];
   for(const m of mods){
@@ -583,7 +583,7 @@ function curqView(){return `<button class="back" id="back">‹ Назад</butto
 /* Кнопки внизу кабинета: без ссылки в «Настройках» ведут в бота, он передаёт сообщение Лене */
 function footBtns(){
   const cur=CUR_ON()?`<a class="btn" href="${esc(bot("q_"+DATA.course))}" target="_blank" rel="noopener">Вопрос личному куратору</a>`:/^https?:/.test(SETTINGS.curator||"")?`<a class="btn" href="${esc(SETTINGS.curator)}" target="_blank" rel="noopener">Вопрос личному куратору</a>`:`<button class="btn" id="go-curq">Вопрос личному куратору<span class="fsub">если входит в Ваш тариф</span></button>`;
-  return `<section class="footbtns">${(DATA.ai||[]).length?`<button class="btn" id="go-ai">🤖 Задать вопрос ИИ куратору</button>`:""}${cur}<a class="btn ghost" href="${esc(SETTINGS.consult||bot("k_"+DATA.course))}" target="_blank" rel="noopener">Записаться на консультацию к Лене</a><button class="btn ghost" id="go-quiz" style="background:#FBF1D3;border-color:#EFDDA4;color:#7A5B12">📋 Анкета прогресса</button></section>`}
+  return `<section class="footbtns">${(DATA.ai||[]).length?`<button class="btn" id="go-ai">🤖 Задать вопрос ИИ куратору</button>`:""}${cur}<a class="btn ghost" href="${esc(SETTINGS.consult||bot("k_"+DATA.course))}" target="_blank" rel="noopener">Записаться на консультацию к Лене</a>${FREE?"":`<button class="btn ghost" id="go-quiz" style="background:#FBF1D3;border-color:#EFDDA4;color:#7A5B12">📋 Анкета прогресса</button>`}</section>`}
 /* Анкета прогресса: вопросы с листа «Анкета», ответы сохраняются на сервере, сравнение «первый раз → последний» */
 let QZ=null, qmode="view", qd={}, qbusy=false;
 const fdq=s=>{const p=String(s).split("-");return +p[2]+"."+p[1]+"."+p[0]};
@@ -653,6 +653,7 @@ window.addEventListener("popstate",e=>{const st=e.state;if(!st||!st.s)return;NI=
 try{if(TW&&TW.BackButton)TW.BackButton.onClick(()=>history.back())}catch(e){}
 function render(html){const y=window.scrollY;view.innerHTML=html;window.scrollTo(0,0);rec(y)}
 function show(t){tab=t;curL=0;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  if(t==="diary"&&FREE)return render(topbar()+`<h1 style="font-size:24px">Дневник тренировок</h1><section class="card"><p style="margin:0">🔒 Дневник откроется после покупки курса. Здесь вы будете записывать вес и повторы и видеть, как растёт ваша сила.</p></section>`+shopView());
   if(t==="diary")return Diary.show();
   if(t==="quiz")return render(quizView());
   if(t==="habchart")return render(habChartView());if(t==="presale")return render(presaleView());if(t==="ai")return render(aiView());if(t==="curq")return render(curqView());
