@@ -237,7 +237,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1220d";
+const VER="1220e";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -442,6 +442,7 @@ const nextLesson=()=>L.find(l=>!done.has(l.n)&&!l.locked);
 const gate=l=>!PV&&!l.locked&&L.slice(0,L.indexOf(l)).some(x=>!x.locked&&!done.has(x.n));
 const OF_ON=true, OFK="lk_oferta", ofOk=()=>{try{return !!localStorage.getItem(OFK)}catch(e){return true}};
 const OFURL=()=>SETTINGS.oferta||"oferta.html";
+const ofLink=()=>`<p style="text-align:center;margin:22px 0 6px;font-size:12px"><a href="${esc(OFURL())}" style="color:#9A958C;text-decoration:underline">Договор оферты</a></p>`;
 function ofertaView(n){return `<button class="back" id="back">‹ Все уроки</button><section class="card"><span class="eyebrow">Перед первым уроком</span><h2>Договор оферты</h2><p>Вам сразу открыт доступ ко всем урокам курса. Проходите их по порядку и под каждым нажимайте «Принимаю»: так вы подтверждаете, что тема вами изучена.</p><p>Открывая первый урок, вы принимаете <a href="${esc(OFURL())}" target="_blank" rel="noopener" style="color:var(--sage);font-weight:700">договор оферты</a>.</p><div class="row"><span></span><button class="btn" id="ok-oferta" data-n="${n}">Принимаю</button></div></section>`}
 const modName=m=>DATA.unit==="week"?"Неделя "+m:DATA.unit==="part"?"Раздел "+m:"День "+m;
 const FREE=DATA.course==="free";
@@ -487,9 +488,9 @@ function lessonsView(){
     }
     h+=`</section>`;
   }
-  if(FREE) return h+shopView()+footBtns();
+  if(FREE) return h+shopView()+footBtns()+ofLink();
   if(!nx&&!PV) h+=offerCard();
-  return h+nextCard()+(PV?`<section class="pvbar"><p>Понравилось? Все уроки откроются сразу после оплаты.</p><div class="row"><span></span>${buyBtn()}</div></section>`+pvSticky():footBtns());
+  return h+nextCard()+(PV?`<section class="pvbar"><p>Понравилось? Все уроки откроются сразу после оплаты.</p><div class="row"><span></span>${buyBtn()}</div></section>`+pvSticky():footBtns())+ofLink();
 }
 /* Шапка: название курса и выпадающий список «Другие курсы» (все продукты; свои открываются, чужие ведут на оплату) */
 const CAT=DATA.catalog||[], OWN={};(DATA.courses||[]).forEach(x=>OWN[x.c]=x.t);
