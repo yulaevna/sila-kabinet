@@ -237,7 +237,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1219b";
+const VER="1220a";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -260,7 +260,7 @@ const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return n+" "+(m===1&&h!==11?a:m>=2
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
 let EXG=[];
 function init(DATA,u){U=u;EX=DATA.exercises||[];EXG=DATA.exGroups||EX.map(n=>[n,"Упражнения"]);if(DATA.me){ME=DATA.me;setTok(ME.tok)}}
-function summary(){return "Как твоя сила растёт со временем"}
+function summary(){return "Как ваша сила растёт со временем"}
 function startLog(){mode="log";draft={date:today(),ex:[{name:"",sets:[newSet()]}],e1:"",e2:"",note:""}}
 function show(){
   if(!ME) return U.render(loginView());
@@ -268,7 +268,7 @@ function show(){
   if(mode==="people") return peopleView();
   if(mode==="who") return U.render(progressView(whoList,true));
   if(list===null){U.render(head()+'<p class="empty" style="text-align:center;padding:40px 0">Загружаю дневник…</p>');
-    api("mine").then(d=>{if(d.error){ME=null;setTok("");return show()}list=d.items||[];show()}).catch(()=>U.render(head()+'<p class="empty">Не получилось загрузить. Проверь интернет и открой ещё раз.</p>'));return}
+    api("mine").then(d=>{if(d.error){ME=null;setTok("");return show()}list=d.items||[];show()}).catch(()=>U.render(head()+'<p class="empty">Не получилось загрузить. Проверьте интернет и откройте ещё раз.</p>'));return}
   U.render(progressView(list,false));
 }
 function head(){
@@ -278,13 +278,13 @@ function head(){
 }
 function loginView(){
   return `<h1 style="font-size:24px">Дневник тренировок</h1><section class="card" style="display:flex;flex-direction:column;gap:12px">
-  <p style="margin:0">Здесь ты записываешь тренировки и видишь свой прогресс: как растут веса, сколько тренировок за неделю и месяц.</p>
-  <p style="margin:0">Чтобы дневник был только твой, открой кабинет один раз так:</p>
+  <p style="margin:0">Здесь вы записываете тренировки и видите свой прогресс: как растут веса, сколько тренировок за неделю и месяц.</p>
+  <p style="margin:0">Чтобы дневник был только вашим, откройте кабинет один раз так:</p>
   <a class="btn" href="https://t.me/Sila_kabinet_bot?start=lk" target="_blank" rel="noopener" style="text-decoration:none;align-self:stretch;text-align:center">Я в Telegram: открыть через бота</a>
   <p class="empty" style="margin:0">Бот пришлёт кнопку «Открыть кабинет». Дальше кабинет и дневник всегда будут в меню бота.</p>
   </section><section class="card" style="display:flex;flex-direction:column;gap:10px">
   <b>Я занимаюсь через ВКонтакте</b>
-  <label class="fld">Почта, которую указывала при оплате<input class="inp" id="vk-mail" type="email" inputmode="email" autocomplete="email" placeholder="name@mail.ru"></label>
+  <label class="fld">Почта, которую вы указывали при оплате<input class="inp" id="vk-mail" type="email" inputmode="email" autocomplete="email" placeholder="name@mail.ru"></label>
   <p class="empty" id="vk-err" style="margin:0"></p>
   <button class="btn" id="vk-go">Открыть дневник</button></section>`;
 }
@@ -310,7 +310,7 @@ function progressView(L,ro){
   let h=head();
   if(ro) h+=`<button class="back" id="d-back">‹ Все участницы</button><h1 style="font-size:24px">${e(who.name||"Участница")}</h1>${who.course?`<p class="empty" style="margin:-8px 0 0">${e(who.course)}${who.contact?" · "+e(who.contact):""}</p>`:""}`;
   else h+=`<button class="btn" id="d-new" style="align-self:stretch">+ Записать тренировку</button>`;
-  if(!L.length) return h+`<section class="card"><p style="margin:0">${ro?"Она пока не записала ни одной тренировки.":"Здесь появится твой прогресс. Запиши первую тренировку: упражнения, вес, повторы. Это займёт минуту."}</p></section>`;
+  if(!L.length) return h+`<section class="card"><p style="margin:0">${ro?"Она пока не записала ни одной тренировки.":"Здесь появится ваш прогресс. Запишите первую тренировку: упражнения, вес, повторы. Это займёт минуту."}</p></section>`;
   h+=`<div class="seg">${[[7,"Неделя"],[30,"Месяц"],[90,"3 месяца"],[0,"Всё"]].map(([d,t])=>`<button data-per="${d}" class="${per===d?"on":""}">${t}</button>`).join("")}</div>
   <div class="stats"><div class="stat"><b>${P.length}</b><span>${plural(P.length,"тренировка","тренировки","тренировок").replace(/^\d+ /,"")}</span></div>
   <div class="stat"><b>${sets}</b><span>${plural(sets,"подход","подхода","подходов").replace(/^\d+ /,"")}</span></div>
@@ -325,7 +325,7 @@ function progressView(L,ro){
     const rec=all.reduce((m,s)=>!m||(useW?s.w>m.w||(s.w===m.w&&s.r>m.r):s.r>m.r)?s:m,null);
     const fmt=s=>useW?kg(s.w)+" × "+s.r:s.r+" повт.";
     const diff=useW?Math.round((z.w-a.w)*10)/10:z.r-a.r;
-    const dtext=pts.length<2?"Первая запись за период":diff>0?`<b>+${String(diff).replace(".",",")}${useW?" кг":" повт."}</b> за период`:diff<0?"Немного меньше, чем в начале периода. Это нормально: восстановление тоже часть силы":"Держишь уровень";
+    const dtext=pts.length<2?"Первая запись за период":diff>0?`<b>+${String(diff).replace(".",",")}${useW?" кг":" повт."}</b> за период`:diff<0?"Немного меньше, чем в начале периода. Это нормально: восстановление тоже часть силы":"Держите уровень";
     h+=`<section class="card exc"><h3>${e(n)}</h3><p class="sub">${pts.length>1?fmt(a)+" → "+fmt(z)+" · ":""}${dtext}<br>Рекорд: ${fmt(rec)}</p>${chart(pts,useW)}</section>`;
   }
   h+=`<h2 style="font-size:18px">Тренировки</h2><section class="card" style="display:flex;flex-direction:column;gap:12px">`;
@@ -343,13 +343,13 @@ function newSet(){return {w:"",r:"",z:""}}
 function logView(){
   const e=U.esc, d=draft, mine=list?[...new Set([].concat(...list.map(w=>w.ex.map(x=>x.name))))]:[];
   const known=new Set(EXG.map(x=>x[0])), own=mine.filter(n=>!known.has(n)), groups=[...new Set(EXG.map(x=>x[1]))];
-  const sel=(x,i)=>`<select class="inp" data-sel="${i}"><option value="">Выбери упражнение</option>`+
+  const sel=(x,i)=>`<select class="inp" data-sel="${i}"><option value="">Выберите упражнение</option>`+
     (own.length?`<optgroup label="Мои упражнения">${own.map(n=>`<option ${x.name===n&&!x.custom?"selected":""}>${e(n)}</option>`).join("")}</optgroup>`:"")+
     groups.map(g=>`<optgroup label="${e(g)}">${EXG.filter(y=>y[1]===g).map(y=>`<option ${x.name===y[0]&&!x.custom?"selected":""}>${e(y[0])}</option>`).join("")}</optgroup>`).join("")+
     `<option value="__own" ${x.custom?"selected":""}>✏️ Своё упражнение…</option></select>`;
   let h=`<button class="back" id="d-cancel">‹ Назад</button><h1 style="font-size:24px">Новая тренировка</h1>
   <label class="fld">Дата<input class="inp" type="date" data-f="date" value="${e(d.date)}" max="${today()}"></label>
-  <p class="hint">Метод СИЛА: 3–6 повторов, в запасе 3–4. До отказа не нужно. «В запасе» значит, сколько ещё повторов ты могла бы сделать.</p>`;
+  <p class="hint">Метод СИЛА: 3–6 повторов, в запасе 3–4. До отказа не нужно. «В запасе» значит, сколько ещё повторов вы могли бы сделать.</p>`;
   d.ex.forEach((x,i)=>{
     const l=x.name&&lastOf(x.name);
     h+=`<section class="card exb"><label class="fld">Упражнение ${i+1}${sel(x,i)}</label>${x.custom?`<input class="inp" data-f="name" data-i="${i}" value="${e(x.name)}" placeholder="Название упражнения">`:""}
@@ -362,7 +362,7 @@ function logView(){
   h+=`<button class="btn ghost" id="d-addex" style="align-self:stretch">+ ещё упражнение</button>
   <section class="card exb"><b>Самочувствие (по желанию)</b>
   ${[["e1","Энергия до тренировки"],["e2","Энергия после"]].map(([k,t])=>`<div class="fld">${t}<div class="zrow" style="grid-column:auto">${[1,2,3,4,5].map(v=>`<button class="pill ${d[k]===v?"on":""}" data-en="${k}" data-v="${v}">${v}</button>`).join("")}</div></div>`).join("")}
-  <label class="fld">Заметка<textarea class="inp" data-f="note" rows="2" placeholder="Как прошло, что заметила">${e(d.note)}</textarea></label></section>
+  <label class="fld">Заметка<textarea class="inp" data-f="note" rows="2" placeholder="Как прошло, что заметили">${e(d.note)}</textarea></label></section>
   <p class="empty" id="d-err" style="margin:0;color:#9A5B4F"></p>
   <button class="btn" id="d-save" style="align-self:stretch">${busy?"Сохраняю…":"Сохранить тренировку"}</button>`;
   return h;
@@ -407,10 +407,10 @@ function click(e){
     syncInputs();
     const w={date:draft.date,e1:draft.e1,e2:draft.e2,note:draft.note,ex:draft.ex.map(x=>({name:x.name,sets:x.sets.filter(s=>+s.r>0).map(s=>({w:+String(s.w||0).replace(",",".")||0,r:+s.r,z:s.z}))})).filter(x=>x.name&&x.sets.length)};
     const err=document.getElementById("d-err");
-    if(!w.ex.length){err.textContent="Добавь хотя бы одно упражнение и количество повторов.";return}
+    if(!w.ex.length){err.textContent="Добавьте хотя бы одно упражнение и количество повторов.";return}
     busy=true;rerenderLog();
-    api("log",{w:w}).then(d=>{busy=false;if(d.error){rerenderLog();document.getElementById("d-err").textContent="Не сохранилось. Попробуй ещё раз.";return}
-      mode="me";list=null;draft=null;toast("Тренировка записана 💪");show()}).catch(()=>{busy=false;rerenderLog();document.getElementById("d-err").textContent="Нет связи. Попробуй ещё раз."});
+    api("log",{w:w}).then(d=>{busy=false;if(d.error){rerenderLog();document.getElementById("d-err").textContent="Не сохранилось. Попробуйте ещё раз.";return}
+      mode="me";list=null;draft=null;toast("Тренировка записана 💪");show()}).catch(()=>{busy=false;rerenderLog();document.getElementById("d-err").textContent="Нет связи. Попробуйте ещё раз."});
     return;
   }
   if((b=g("[data-del]"))){const id=b.dataset.del;if(delAsk!==id){delAsk=id;return show()}
@@ -419,9 +419,9 @@ function click(e){
   if((b=g("[data-who]"))){who=people[+b.dataset.who];U.render('<p class="empty" style="text-align:center;padding:40px 0">Загружаю…</p>');
     api("person",{id:who.id}).then(d=>{whoList=d.items||[];mode="who";show()});return}
   if(g("#vk-go")){const m=(document.getElementById("vk-mail").value||"").trim(),err=document.getElementById("vk-err");
-    if(!m.includes("@")){err.textContent="Напиши почту целиком.";return}
+    if(!m.includes("@")){err.textContent="Напишите почту целиком.";return}
     err.textContent="Проверяю…";
-    api("vk",{email:m}).then(d=>{if(!d.me){err.textContent="Не нашла оплату с этой почтой. Проверь почту из чека или напиши куратору.";return}ME=d.me;setTok(ME.tok);list=null;show()}).catch(()=>{err.textContent="Нет связи. Попробуй ещё раз."});
+    api("vk",{email:m}).then(d=>{if(!d.me){err.textContent="Не нашла оплату с этой почтой. Проверьте почту из чека или напишите куратору.";return}ME=d.me;setTok(ME.tok);list=null;show()}).catch(()=>{err.textContent="Нет связи. Попробуйте ещё раз."});
   }
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="p-q"){q=e.target.value;people=null;show()}});
@@ -446,9 +446,9 @@ const ZN={red:"красная зона",yellow:"жёлтая зона",green:"з
 const zOf=c=>{if(!TS||!TS.done||!TS.zones)return null;const z=TS.zones.find(x=>x.c===c);return z?z.zone:null};
 const zr=c=>({red:0,yellow:1,green:2})[zOf(c)]??3;
 const zsort=xs=>xs.slice().sort((a,b)=>zr(a.c)-zr(b.c));
-const zb=c=>{const z=zOf(c);if(!z)return "";const t=z==="red"?"Рекомендую тебе: ":z==="yellow"?"Стоит подтянуть: ":"";return `<span class="zb" style="background:${ZBG[z]};color:${ZT[z]}"><i class="zdot" style="background:${ZC[z]};flex-basis:8px;height:8px"></i>${t}${ZN[z]} по тесту</span>`};
+const zb=c=>{const z=zOf(c);if(!z)return "";const t=z==="red"?"Рекомендую вам: ":z==="yellow"?"Стоит подтянуть: ":"";return `<span class="zb" style="background:${ZBG[z]};color:${ZT[z]}"><i class="zdot" style="background:${ZC[z]};flex-basis:8px;height:8px"></i>${t}${ZN[z]} по тесту</span>`};
 function testCard(){if(!TS||!TS.link)return "";
-  if(!TS.done) return `<section class="card tcard" style="background:#FBF1D3;border-color:#EFDDA4"><span class="eyebrow" style="color:#7A5B12">Самодиагностика · бесплатно</span><h2>Пройди тест</h2><p>${TS.wait?"Ответы получены, результат появится здесь через пару минут. Нажми «Обновить».":"Проверка готовности тела к силовым тренировкам. 12 сфер здоровья. Результат появится прямо здесь, а нужные тебе курсы подсветятся цветом."}</p><div class="row"><a class="btn small" href="${esc(TS.link)}" target="_blank" rel="noopener" style="text-decoration:none">Пройти тест</a><button class="btn ghost small" id="t-reload">Я прошла, обновить</button></div></section>`;
+  if(!TS.done) return `<section class="card tcard" style="background:#FBF1D3;border-color:#EFDDA4"><span class="eyebrow" style="color:#7A5B12">Самодиагностика · бесплатно</span><h2>Пройдите тест</h2><p>${TS.wait?"Ответы получены, результат появится здесь через пару минут. Нажмите «Обновить».":"Проверка готовности тела к силовым тренировкам. 12 сфер здоровья. Результат появится прямо здесь, а нужные вам курсы подсветятся цветом."}</p><div class="row"><a class="btn small" href="${esc(TS.link)}" target="_blank" rel="noopener" style="text-decoration:none">Пройти тест</a><button class="btn ghost small" id="t-reload">Я прошла, обновить</button></div></section>`;
   const rows=(TS.zones||[]).slice().sort((a,b)=>({red:0,yellow:1,green:2}[a.zone])-({red:0,yellow:1,green:2}[b.zone])).map(z=>`<div class="zrow"><i class="zdot" style="background:${ZC[z.zone]||"#ccc"}"></i><b>${esc(z.name)}</b><span>${esc(z.pct||"")}</span></div>`).join("");
   return `<section class="card tcard"><span class="eyebrow">Мой тест${TS.date?" · "+esc(String(TS.date).replace(/^(\d{4})-(\d\d)-(\d\d)$/,"$3.$2.$1")):""}</span><h2>${esc(TS.verdict||"Результаты теста")}</h2>${TS.total?`<p>Общий результат: ${esc(TS.total)}</p>`:""}<div>${rows}</div><div class="zleg"><span><span style="color:${ZC.red}">● красная</span> = начать с этого</span><span><span style="color:#B08A2E">● жёлтая</span> = подтянуть</span><span><span style="color:${ZC.green}">● зелёная</span> = всё хорошо</span></div><a href="${esc(TS.link)}" target="_blank" rel="noopener" style="color:var(--sage);font-weight:700">Пройти тест заново ›</a></section>`}
 
@@ -469,7 +469,7 @@ function lessonsView(){
   if(FREE)h=topbar()+newsCard()+testCard()+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p></section>`;
   if(!PV&&!FREE)h+=testCard();
   if(!PV){h+=habitsCard();
-  h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывай вес и повторы после каждой тренировки и смотри, как растёт твоя сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;}
+  h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывайте вес и повторы после каждой тренировки и смотрите, как растёт ваша сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;}
   if(nx) h+=`<section class="card cont"><span class="eyebrow">Продолжить</span><h2>${esc(nx.title)}</h2><span class="next">${modName(nx.m)} · ${esc(nx.mod)}${nx.dur?" · "+esc(nx.dur):""}</span><button class="btn" id="go-next" data-n="${nx.n}">Продолжить</button></section>`;
   const mods=[...new Set(L.map(l=>l.m))];
   for(const m of mods){
@@ -497,11 +497,11 @@ const bot=x=>"https://t.me/Sila_kabinet_bot?start="+x;
 let cOpen=false;
 function topbar(){
   const chev=`<svg viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-  return `<header class="topbar"><div class="tb-name"><span class="eyebrow">${FREE?"Бесплатный кабинет":PV?"Знакомство с курсом":"Твой курс"}</span><h1>${esc(FREE?SETTINGS.title:curName())}</h1></div>${CAT.length&&!FREE?`<button class="cbtn" id="cbtn" aria-expanded="${cOpen}">Другие курсы ${chev}</button>`:""}</header>`+(cOpen?cpanel():"");
+  return `<header class="topbar"><div class="tb-name"><span class="eyebrow">${FREE?"Бесплатный кабинет":PV?"Знакомство с курсом":"Ваш курс"}</span><h1>${esc(FREE?SETTINGS.title:curName())}</h1></div>${CAT.length&&!FREE?`<button class="cbtn" id="cbtn" aria-expanded="${cOpen}">Другие курсы ${chev}</button>`:""}</header>`+(cOpen?cpanel():"");
 }
 function citem(x){
   const own=x.c===ME_C||OWN[x.c], hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c);
-  if(own) return `<div class="citem own" data-ci><b>${esc(x.name)}<small>Твой курс</small></b><div class="cacts"><a href="${linkOwn(x.c)}">Перейти в курс</a></div></div>`;
+  if(own) return `<div class="citem own" data-ci><b>${esc(x.name)}<small>Ваш курс</small></b><div class="cacts"><a href="${linkOwn(x.c)}">Перейти в курс</a></div></div>`;
   if(!hasL) return `<div class="citem soon" data-ci><b>${esc(x.name)}<small>Скоро старт</small></b><div class="cacts"><a href="${bot("w_"+x.c)}" target="_blank" rel="noopener">Сообщить о старте</a></div></div>`;
   return `<div class="citem buy" data-ci><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small>${zb(x.c)}</b><div class="cacts"><a href="${linkPv(x.c)}">Посмотреть программу</a><a href="${linkPv(x.c,1)}">Первые уроки</a></div></div>`;
 }
@@ -513,7 +513,7 @@ function cpanel(){
 const me_=()=>CAT.find(x=>x.c===DATA.course)||{};
 function buyBtn(cls){const x=me_();return x.buy?`<a class="btn pink ${cls||""}" href="${esc(x.buy)}" target="_blank" rel="noopener">Купить курс</a>`:`<a class="btn pink ${cls||""}" href="${bot("w_"+DATA.course)}" target="_blank" rel="noopener">Хочу этот курс</a>`}
 function pvTop(){const open=L.filter(l=>!l.locked).length;
-  return `<section class="pvbar"><p>Ты смотришь программу и первые уроки курса. Открыто ${open} из ${L.length}. Купи курс, чтобы открыть все уроки.</p><div class="row"><a class="back2" href="${linkOwn(ME_C)}">‹ В мой курс</a>${buyBtn()}</div></section>`}
+  return `<section class="pvbar"><p>Вы смотрите программу и первые уроки курса. Открыто ${open} из ${L.length}. Купите курс, чтобы открыть все уроки.</p><div class="row"><a class="back2" href="${linkOwn(ME_C)}">‹ В мой курс</a>${buyBtn()}</div></section>`}
 function pvSticky(){return PV?`<div class="pvsticky"><div class="in"><b>${esc(curName())}</b>${buyBtn()}</div></div>`:""}
 /* Что дальше: один следующий шаг по лестнице Силы с учётом купленного */
 function nextCard(){
@@ -547,29 +547,29 @@ let QZ=null, qmode="view", qd={}, qbusy=false;
 const fdq=s=>{const p=String(s).split("-");return +p[2]+"."+p[1]+"."+p[0]};
 function quizView(){
   let h=`<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">Анкета прогресса</h1>`;
-  if(!Diary.me()) return h+`<section class="card"><p style="margin:0 0 12px">Чтобы анкета и твой прогресс сохранялись именно для тебя, открой один раз «Дневник тренировок» и войди. Это займёт минуту.</p><button class="btn" id="q-login">Открыть дневник</button></section>`;
+  if(!Diary.me()) return h+`<section class="card"><p style="margin:0 0 12px">Чтобы анкета и ваш прогресс сохранялись именно для вас, откройте один раз «Дневник тренировок» и войдите. Это займёт минуту.</p><button class="btn" id="q-login">Открыть дневник</button></section>`;
   if(!QZ){Diary.api("quiz").then(d=>{QZ=d.error?{qs:[],items:[]}:d;if(tab==="quiz")render(quizView())}).catch(()=>{});return h+`<p class="empty" style="text-align:center;padding:30px 0">Загружаю…</p>`}
   const qs=QZ.qs||[], it=QZ.items||[];
   if(qmode==="form"){
-    h+=`<p class="hint">Отвечай честно, как есть сейчас. Проходи анкету раз в 2–4 недели и смотри, что меняется.</p><section class="card" style="display:flex;flex-direction:column;gap:14px">`;
+    h+=`<p class="hint">Отвечайте честно, как есть сейчас. Проходите анкету раз в 2–4 недели и смотрите, что меняется.</p><section class="card" style="display:flex;flex-direction:column;gap:14px">`;
     qs.forEach(q=>{h+=`<div class="qrow"><b>${esc(q.q)}</b>`+(q.type==="num"?`<input class="inp" inputmode="decimal" data-qa="${esc(q.id)}" value="${esc(qd[q.id]??"")}" placeholder="число">`:
       `<div class="zrow" style="grid-column:auto">${Array.from({length:q.max-q.min+1},(_,k)=>q.min+k).map(v=>`<button class="pill ${qd[q.id]===v?"on":""}" data-qp="${esc(q.id)}" data-v="${v}">${v}</button>`).join("")}</div>`)+`</div>`});
     return h+`</section><button class="btn" id="q-save" style="align-self:stretch">${qbusy?"Сохраняю…":"Сохранить ответы"}</button><button class="link" id="q-cancel">Отмена</button>`;
   }
   const last=it[it.length-1], first=it[0];
   const days=last?Math.round((Date.now()-new Date(last.date))/864e5):null;
-  h+=`<section class="card" style="display:flex;flex-direction:column;gap:10px"><p style="margin:0">${last?`Ты проходила анкету ${it.length} ${[2,3,4].includes(it.length%10)&&![12,13,14].includes(it.length%100)?"раза":"раз"}, последний раз ${fdq(last.date)}${days>=14?". Пора пройти ещё раз и посмотреть прогресс":""}.`:"Пройди анкету сейчас, а потом раз в 2–4 недели. Здесь появится твой прогресс: было → стало."}</p><button class="btn" id="q-new" style="align-self:stretch">${last?"Пройти анкету ещё раз":"Пройти анкету"}</button></section>`;
+  h+=`<section class="card" style="display:flex;flex-direction:column;gap:10px"><p style="margin:0">${last?`Вы проходили анкету ${it.length} ${[2,3,4].includes(it.length%10)&&![12,13,14].includes(it.length%100)?"раза":"раз"}, последний раз ${fdq(last.date)}${days>=14?". Пора пройти ещё раз и посмотреть прогресс":""}.`:"Пройдите анкету сейчас, а потом раз в 2–4 недели. Здесь появится ваш прогресс: было → стало."}</p><button class="btn" id="q-new" style="align-self:stretch">${last?"Пройти анкету ещё раз":"Пройти анкету"}</button></section>`;
   if(it.length>1){
-    h+=`<h2 style="font-size:18px">Твой прогресс: ${fdq(first.date)} → ${fdq(last.date)}</h2><section class="card" style="display:flex;flex-direction:column;gap:12px">`;
+    h+=`<h2 style="font-size:18px">Ваш прогресс: ${fdq(first.date)} → ${fdq(last.date)}</h2><section class="card" style="display:flex;flex-direction:column;gap:12px">`;
     qs.forEach(q=>{const pts=it.filter(x=>x.a[q.id]!=null);if(pts.length<1)return;const a=pts[0].a[q.id],z=pts[pts.length-1].a[q.id],d=Math.round((z-a)*10)/10,good=q.better==="less"?d<0:d>0;
       h+=`<div class="qrow"><b>${esc(q.q)}</b><span class="qdiff">${a} → ${z} ${d===0?"· без изменений":`· <span class="${good?"up":"down"}">${d>0?"+":""}${d} ${good?"лучше":"хуже"}</span>`}</span>${pts.length>2?`<span class="qdiff">${pts.map(x=>x.a[q.id]).join(" → ")}</span>`:""}</div>`});
     h+=`</section>`;
   } else if(last){
-    h+=`<h2 style="font-size:18px">Твои ответы ${fdq(last.date)}</h2><section class="card" style="display:flex;flex-direction:column;gap:12px">`+qs.filter(q=>last.a[q.id]!=null).map(q=>`<div class="qrow"><b>${esc(q.q)}</b><span class="qdiff">${last.a[q.id]}</span></div>`).join("")+`</section><p class="empty" style="margin:0">Пройди анкету ещё раз через 2–4 недели, и здесь появится сравнение.</p>`;
+    h+=`<h2 style="font-size:18px">Ваши ответы ${fdq(last.date)}</h2><section class="card" style="display:flex;flex-direction:column;gap:12px">`+qs.filter(q=>last.a[q.id]!=null).map(q=>`<div class="qrow"><b>${esc(q.q)}</b><span class="qdiff">${last.a[q.id]}</span></div>`).join("")+`</section><p class="empty" style="margin:0">Пройдите анкету ещё раз через 2–4 недели, и здесь появится сравнение.</p>`;
   }
   return h;
 }
-function offerCard(){return `<section class="card offer"><span class="eyebrow" style="color:inherit;opacity:.8">Ты прошла курс</span><h2>Следующий шаг: «${esc(SETTINGS.offerTitle)}»</h2><p>${esc(SETTINGS.offerText||"")}</p><div class="row" style="margin-top:12px"><span></span>${SETTINGS.offerUrl?`<a class="btn" href="${esc(SETTINGS.offerUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Узнать подробнее</a>`:""}</div></section>`}
+function offerCard(){return `<section class="card offer"><span class="eyebrow" style="color:inherit;opacity:.8">Вы прошли курс</span><h2>Следующий шаг: «${esc(SETTINGS.offerTitle)}»</h2><p>${esc(SETTINGS.offerText||"")}</p><div class="row" style="margin-top:12px"><span></span>${SETTINGS.offerUrl?`<a class="btn" href="${esc(SETTINGS.offerUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Узнать подробнее</a>`:""}</div></section>`}
 function lessonView(n){
   const l=L.find(x=>x.n===n), i=L.indexOf(l), nx=L[i+1];
   if(l.locked) return `<button class="back" id="back">‹ Программа курса</button><h1 style="font-size:24px">${esc(l.title)}</h1><section class="pvbar"><p>🔒 Этот урок откроется после покупки курса «${esc(curName())}».</p><div class="row"><span></span>${buyBtn()}</div></section>`+pvSticky();
@@ -589,8 +589,8 @@ function materialsView(){
   return `<h1 style="font-size:24px">Материалы</h1><p class="empty" style="margin:0">Всё, что можно скачать, в одном месте.</p><div class="list">`+
   MATS.map(m=>`<a class="mat" ${m[2]?`href="${esc(m[2])}" target="_blank" rel="noopener"`:""}><span class="ic">PDF</span><span>${esc(m[0])}<em>${esc(m[1])}${m[2]?"":" · ссылку добавит Лена"}</em></span></a>`).join("")+`</div>`;
 }
-function curatorView(){return `<h1 style="font-size:24px">Куратор</h1><section class="card"><p style="margin:0 0 12px">Вопрос по технике или самочувствию? Напиши, ответим в течение дня.</p></section>${footBtns()}`}
-function moreView(){return `<h1 style="font-size:24px">Ещё</h1><section class="card"><p style="margin:0 0 6px"><b>Твой прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на твоём телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}${footBtns()}`}
+function curatorView(){return `<h1 style="font-size:24px">Куратор</h1><section class="card"><p style="margin:0 0 12px">Вопрос по технике или самочувствию? Напишите, ответим в течение дня.</p></section>${footBtns()}`}
+function moreView(){return `<h1 style="font-size:24px">Ещё</h1><section class="card"><p style="margin:0 0 6px"><b>Ваш прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на вашем телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}${footBtns()}`}
 
 let tab="lessons";
 /* История экранов: стрелки «Назад/Вперёд», кнопка «Назад» Телеграма и кнопка «назад» телефона */
@@ -648,7 +648,7 @@ NAVOFF=false;lastKey=JSON.stringify(scr());try{history.replaceState({s:scr(),i:0
 (function(){
   const view=document.getElementById("view");
   view.innerHTML='<p style="text-align:center;color:var(--muted);padding:60px 0">Загружаю уроки…</p>';
-  const fail=()=>{view.innerHTML='<section class="card" style="margin-top:24px"><h2>Доступ не найден</h2><p>Кабинет открывается кнопкой «Открыть кабинет» в закреплённом посте твоего закрытого канала.</p></section>'};
+  const fail=()=>{view.innerHTML='<section class="card" style="margin-top:24px"><h2>Доступ не найден</h2><p>Кабинет открывается кнопкой «Открыть кабинет» в закреплённом посте вашего канала.</p></section>'};
   fetch(API,{method:"POST",body:JSON.stringify({dev:DEV,c:C,t:T,init:INIT,me:Diary.tok(),pv:QS.get("pv")?1:0,from:QS.get("from")||""})}).then(r=>r.json()).then(d=>{if(!d||d.error)return fail();boot(d)}).catch(fail);
 })();
 </script>
