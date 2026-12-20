@@ -237,7 +237,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1220c";
+const VER="1220d";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -579,7 +579,7 @@ function lessonView(n){
   const l=L.find(x=>x.n===n), i=L.indexOf(l), nx=L[i+1];
   if(l.locked) return `<button class="back" id="back">‹ Программа курса</button><h1 style="font-size:24px">${esc(l.title)}</h1><section class="pvbar"><p>🔒 Этот урок откроется после покупки курса «${esc(curName())}».</p><div class="row"><span></span>${buyBtn()}</div></section>`+pvSticky();
   const GP=gate(l)?nextLesson():null;
-  if(!PV&&OF_ON&&!ofOk()) return ofertaView(n);
+  if(!PV&&OF_ON&&!FREE&&!ofOk()) return ofertaView(n);
   const yt=(l.video.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1];
   const vid=yt?`<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0&modestbranding=1&playsinline=1" title="${esc(l.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
     :l.video?`<a href="${esc(l.video)}" target="_blank" rel="noopener"><div class="play">▶</div>Смотреть видео в канале</a>`:`<div><div class="play">▶</div>Видео скоро появится</div>`;
