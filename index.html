@@ -237,7 +237,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1220a";
+const VER="1220b";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -438,6 +438,11 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e)
 const view=document.getElementById("view");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nextLesson=()=>L.find(l=>!done.has(l.n)&&!l.locked);
+/* 20.12 Лена: уроки по порядку (следующий после «Пройдено») + согласие с офертой перед первым уроком */
+const gate=l=>!PV&&!l.locked&&L.slice(0,L.indexOf(l)).some(x=>!x.locked&&!done.has(x.n));
+const OF_ON=false, OFK="lk_oferta", ofOk=()=>{try{return !!localStorage.getItem(OFK)}catch(e){return true}};
+const OFURL=()=>SETTINGS.oferta||"oferta.html";
+function ofertaView(n){return `<button class="back" id="back">‹ Все уроки</button><section class="card"><span class="eyebrow">Перед первым уроком</span><h2>Договор оферты</h2><p>Вам сразу открыт доступ ко всем урокам курса. Проходите их по порядку и под каждым нажимайте «Принимаю»: так вы подтверждаете, что тема вами изучена.</p><p>Открывая первый урок, вы принимаете <a href="${esc(OFURL())}" target="_blank" rel="noopener" style="color:var(--sage);font-weight:700">договор оферты</a>.</p><div class="row"><span></span><button class="btn" id="ok-oferta" data-n="${n}">Принимаю</button></div></section>`}
 const modName=m=>DATA.unit==="week"?"Неделя "+m:DATA.unit==="part"?"Раздел "+m:"День "+m;
 const FREE=DATA.course==="free";
 /* Тест «Самодиагностика»: результаты в кабинете и подсветка курсов цветами зон */
@@ -476,8 +481,8 @@ function lessonsView(){
     const ls=L.filter(l=>l.m===m);
     h+=`<section class="module"><div class="mhead"><span class="chip">${modName(m)}</span><h3>${esc(ls[0].mod)}</h3><small>${esc(ls[0].sub)}</small></div>`;
     for(const l of ls){
-      const cls=l.locked?"locked":done.has(l.n)?"done":(nx&&nx.n===l.n?"current":"");
-      const st=l.locked?"🔒 После покупки":done.has(l.n)?"Пройдено ✓":(cls?"Продолжить":(l.dur||""));
+      const g=gate(l), cls=l.locked?"locked":done.has(l.n)?"done":(nx&&nx.n===l.n?"current":"");
+      const st=l.locked?"🔒 После покупки":g?"Рекомендуем после предыдущих":done.has(l.n)?"Пройдено ✓":(cls?"Продолжить":(l.dur||""));
       h+=`<button class="lesson ${cls}" data-n="${l.n}" id="l-${l.n}"><span class="num">${l.n}</span><span class="lt"><b>${esc(l.title)}</b><span class="st">${esc(st)}</span></span><span class="arrow">›</span></button>`;
     }
     h+=`</section>`;
@@ -573,6 +578,8 @@ function offerCard(){return `<section class="card offer"><span class="eyebrow" s
 function lessonView(n){
   const l=L.find(x=>x.n===n), i=L.indexOf(l), nx=L[i+1];
   if(l.locked) return `<button class="back" id="back">‹ Программа курса</button><h1 style="font-size:24px">${esc(l.title)}</h1><section class="pvbar"><p>🔒 Этот урок откроется после покупки курса «${esc(curName())}».</p><div class="row"><span></span>${buyBtn()}</div></section>`+pvSticky();
+  const GP=gate(l)?nextLesson():null;
+  if(!PV&&OF_ON&&!ofOk()) return ofertaView(n);
   const yt=(l.video.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1];
   const vid=yt?`<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0&modestbranding=1&playsinline=1" title="${esc(l.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
     :l.video?`<a href="${esc(l.video)}" target="_blank" rel="noopener"><div class="play">▶</div>Смотреть видео в канале</a>`:`<div><div class="play">▶</div>Видео скоро появится</div>`;
@@ -580,9 +587,10 @@ function lessonView(n){
   return `<button class="back" id="back">‹ Все уроки</button>
   <div class="meta"><span class="chip">${modName(l.m)}</span>${l.dur?`<span class="chip">${esc(l.dur)}</span>`:""}</div>
   <h1 style="font-size:24px">${esc(l.title)}</h1>
+  ${GP?`<section class="card" style="background:#FBF1D3;border-color:#EFDDA4;padding:14px"><p style="margin:0">Рекомендуем проходить уроки по порядку: в них написано, как заниматься безопасно. Вы ещё не прошли урок «${esc(GP.title)}».</p><div class="row"><span></span><button class="btn ghost small" id="next-btn" data-n="${GP.n}">К уроку «${esc(GP.title)}»</button></div></section>`:""}
   <div class="video">${vid}</div>
   <p class="lesson-text">${esc(l.text)}</p>${mat}
-  <div class="row"><button class="btn ${done.has(n)?"ghost":""}" id="done-btn" data-n="${n}">${done.has(n)?"Пройдено ✓":"Сделала"}</button>
+  ${done.has(n)?"":`<p style="margin:8px 0 0;font-weight:700">Подтверждаю, что эта тема мною изучена</p>`}<div class="row"><button class="btn ${done.has(n)?"ghost":""}" id="done-btn" data-n="${n}">${done.has(n)?"Пройдено ✓":"Принимаю"}</button>
   ${nx?`<button class="btn ghost" id="next-btn" data-n="${nx.n}">Следующий урок ›</button>`:""}</div>`+pvSticky();
 }
 function materialsView(){
@@ -627,6 +635,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#cbtn")){cOpen=!cOpen;const y=window.scrollY;show(tab);window.scrollTo(0,y);return}
   const ci=e.target.closest("[data-ci]"); if(ci&&!e.target.closest("a")){ci.classList.toggle("open");return}
   if(e.target.closest("#t-reload")){location.reload();return}
+  const ofb=e.target.closest("#ok-oferta"); if(ofb){try{localStorage.setItem(OFK,new Date().toISOString())}catch(e){}curL=+ofb.dataset.n;return render(lessonView(curL))}
   if(e.target.closest("#go-quiz")){qmode="view";return show("quiz")}
   if(e.target.closest("#q-login")) return show("diary");
   if(e.target.closest("#q-new")){qmode="form";qd={};return render(quizView())}
