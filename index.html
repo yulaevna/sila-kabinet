@@ -209,6 +209,21 @@ body.pv nav{display:none}
 .navar button:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 .tcard h2{font-size:20px}
+.tcard .row{margin-top:14px}.news a{display:inline-block;margin-top:12px}
+.hfoot{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.hadd{display:flex;gap:8px}.hadd input{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;color:var(--ink)}
+.hdel{margin-left:auto;color:var(--muted);font-size:13px;padding:2px 6px}
+.hc .row{gap:8px;align-items:baseline}.hc span{color:var(--muted);font-size:13px;white-space:nowrap}
+.hcbar{height:8px;border-radius:6px;background:var(--bg);overflow:hidden;margin:6px 0}.hcbar i{display:block;height:100%;background:var(--sage)}
+.hcdots{display:grid;grid-template-columns:repeat(15,1fr);gap:3px}.hcdots i{aspect-ratio:1;border-radius:3px;background:var(--line)}.hcdots i.on{background:var(--sage)}
+.presale{background:#E4F0DC;border-color:#BFD9AE}.presale p{margin:6px 0}
+.ladder{display:flex;flex-direction:column;gap:6px;margin:12px 0}.ladder div{display:flex;justify-content:space-between;padding:8px 12px;border-radius:12px;background:#fff;font-size:14px}.ladder .now{box-shadow:0 0 0 2px var(--sage);font-weight:700}.ladder .past{opacity:.45;text-decoration:line-through}
+.oldp{text-decoration:line-through;color:var(--muted);margin-left:8px}
+.linkbtn{appearance:none;background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--sage);font-weight:700;text-decoration:underline;cursor:pointer;align-self:flex-start}
+.promo{font-size:14px;margin-top:8px}.promo b{letter-spacing:.04em}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:16px}.modal.on{display:flex}.modal .card{max-width:480px;width:100%;background:#fff;display:flex;flex-direction:column;gap:10px}
+.fsub{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px}
+.faq{cursor:pointer}.faq p{display:none;margin:8px 0 0;color:var(--muted)}.faq.open p{display:block}
 .tcard p{margin:0;color:var(--muted)}
 .zrow{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
 .zrow:last-of-type{border-bottom:0}
@@ -237,7 +252,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1220e";
+const VER="1220f";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -472,7 +487,7 @@ function lessonsView(){
   const nx=nextLesson(), pct=Math.round(done.size/L.length*100);
   let h=topbar()+(PV?pvTop():"")+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p>
   <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div>${done.size} из ${L.length}</div></section>`;
-  if(FREE)h=topbar()+newsCard()+testCard()+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p></section>`;
+  if(FREE)h=topbar()+newsCard()+presaleCard()+testCard()+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p></section>`;
   if(!PV&&!FREE)h+=testCard();
   if(!PV){h+=habitsCard();
   h+=`<section class="card dcard"><span class="eyebrow">Дневник тренировок</span><h2>${Diary.summary()}</h2><p>Записывайте вес и повторы после каждой тренировки и смотрите, как растёт ваша сила.</p><div class="row"><button class="btn small" id="go-log">+ Записать тренировку</button><button class="btn ghost small" id="go-diary">Мой прогресс</button></div></section>`;}
@@ -530,7 +545,10 @@ function nextCard(){
   return `<section class="card nextc"><span class="eyebrow">Что дальше</span><h3>${esc(x.name)}</h3>${x.sub?`<p>${esc(x.sub)}</p>`:""}<div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Посмотреть программу</a><a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a></div></section>`;
 }
 /* Трекер привычек: отметки за день, неделя полосками. Привычки задаются в «Настройках» (строка «Привычки»), отметки хранятся на телефоне */
-const HAB=String(SETTINGS.habits||"Тренировка или урок дня; Прогулка 30 минут; Белок в каждый приём пищи; 2 литра воды; Сон 7–8 часов").split(/;|\n/).map(x=>x.trim()).filter(Boolean);
+const HAB0=String(SETTINGS.habits||"Тренировка или урок дня; Прогулка 30 минут; Белок в каждый приём пищи; 2 литра воды; Сон 7–8 часов").split(/;|\n/).map(x=>x.trim()).filter(Boolean);
+const HMK="lk_habits_my"; let HMY=[];try{HMY=JSON.parse(localStorage.getItem(HMK)||"[]")||[]}catch(e){}
+let HAB=[]; const hcalc=()=>{HAB=HAB0.concat(HMY.filter(x=>!HAB0.includes(x))).slice(0,10)}; hcalc();
+const hmsave=()=>{try{localStorage.setItem(HMK,JSON.stringify(HMY))}catch(e){}hcalc()};
 const HK="lk_habits"; let HD={};
 try{HD=JSON.parse(localStorage.getItem(HK)||"{}")||{}}catch(e){}
 const hsave=()=>{try{localStorage.setItem(HK,JSON.stringify(HD))}catch(e){}};
@@ -542,12 +560,30 @@ function habitsCard(){
   const wk=days.map(d=>{const k=dkey(d),n=(HD[k]||[]).filter(x=>HAB.includes(x)).length;
     return `<button class="hday${k===hday?" on":""}" data-hday="${k}" aria-label="${d.getDate()}: ${n} из ${HAB.length}"><small>${["вс","пн","вт","ср","чт","пт","сб"][d.getDay()]}</small><b>${d.getDate()}</b><i style="--p:${Math.round(n/HAB.length*100)}%"></i></button>`}).join("");
   return `<section class="card habits"><div class="row"><span class="eyebrow">Трекер привычек</span><span class="hsum">${hday===dkey(now)?"Сегодня":hday.slice(8)+"."+hday.slice(5,7)}: ${on.length} из ${HAB.length}</span></div>
-  <div class="hweek">${wk}</div><div class="hlist">${HAB.map((x,i)=>`<button class="habit${on.includes(x)?" on":""}" data-habit="${i}"><span class="box">${on.includes(x)?"✓":""}</span>${esc(x)}</button>`).join("")}</div></section>`;
+  <div class="hweek">${wk}</div><div class="hlist">${HAB.map((x,i)=>`<button class="habit${on.includes(x)?" on":""}" data-habit="${i}"><span class="box">${on.includes(x)?"✓":""}</span>${esc(x)}${HMY.includes(x)&&!HAB0.includes(x)?`<span class="hdel" data-hdel="${esc(x)}" aria-label="Удалить">✕</span>`:""}</button>`).join("")}</div>
+  <div class="hfoot">${HAB.length<10?`<div class="hadd"><input id="h-new" maxlength="40" placeholder="Своя привычка"><button class="btn ghost small" id="h-add">Добавить</button></div>`:""}<button class="btn small" id="h-chart">📊 Посмотреть график</button></div></section>`;
 }
 const rerenderHabits=()=>{const el=document.querySelector(".habits");if(el)el.outerHTML=habitsCard()};
+function habChartView(){const N=30,now=new Date(),ds=[...Array(N)].map((_,i)=>{const d=new Date(now);d.setDate(d.getDate()-N+1+i);return dkey(d)});
+  const rows=HAB.map(x=>{const mk=ds.map(k=>(HD[k]||[]).includes(x)),n=mk.filter(Boolean).length,p=Math.round(n/N*100);
+    return `<div class="hc"><div class="row"><b>${esc(x)}</b><span>${n} из ${N} дней · ${p}%</span></div><div class="hcbar"><i style="width:${p}%"></i></div><div class="hcdots">${mk.map(m=>`<i class="${m?"on":""}"></i>`).join("")}</div></div>`}).join("");
+  return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">Мои привычки</h1><p class="hint">Последние 30 дней. Каждый квадратик = один день, зелёный = привычка выполнена.</p><section class="card" style="display:flex;flex-direction:column;gap:18px">${rows}</section>`}
+/* Предпродажа Сила.Подготовка: цена сама меняется по датам, после 14.01 блок пропадает */
+const PROMO=[]; /* промокоды: ["КОД","что даёт"] */
+function psNow(){const t=dkey(new Date());if(t<="2026-12-31")return{i:0,p:1500,w:"До 31 декабря"};if(t<="2027-01-14")return{i:1,p:2500,w:"С 1 по 14 января"};return null}
+const promoHtml=()=>PROMO.length?`<div class="promo">Промокоды: ${PROMO.map(x=>`<b>${esc(x[0])}</b> ${esc(x[1]||"")}`).join(" · ")}</div>`:"";
+const cheapModal=()=>`<div class="modal" id="cheap-modal" data-mclose><section class="card"><h2>Почему так дёшево?</h2><p style="margin:0">Это первый поток моей первой программы по силовым. Правило простое: кто быстрее решает, тот меньше платит.</p><button class="btn" data-mclose>Понятно</button></section></div>`;
+function presaleCard(){const s=psNow(),x=CAT.find(c=>c.c==="prep");if(!s||!x||!x.buy||OWN.prep)return "";
+  return `<section class="card presale"><span class="eyebrow">🔥 Предпродажа</span><h2>Программа «Сила.Подготовка»</h2><p>Запуск 15 января. ${s.w} за <b>${s.p} ₽</b><span class="oldp">5000 ₽</span></p><button class="linkbtn" id="why-cheap">Почему так дёшево?</button>${promoHtml()}<div class="row" style="margin-top:14px"><button class="btn ghost small" id="go-presale">Описание программы</button><a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить за ${s.p} ₽</a></div></section>`+cheapModal()}
+function presaleView(){const s=psNow(),x=CAT.find(c=>c.c==="prep")||{},R=[["До 31 декабря","1500 ₽"],["1–14 января","2500 ₽"],["С 15 января","5000 ₽"]];
+  return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">Сила.Подготовка</h1><section class="card presale"><span class="eyebrow">Предпродажа · запуск 15 января</span><p>7 дней подготовки тела к силовым тренировкам. Каждый день 5–7 минут: урок из сфер здоровья (дыхание, осанка, баланс, тазовое дно и другие). На шестой день первая силовая тренировка дома. На седьмой день вы узнаёте, с чего продолжать. Доступ к урокам 1 месяц.</p><div class="ladder">${R.map((r,i)=>`<div class="${s&&i===s.i?"now":(!s||i<s.i)&&i<2?"past":""}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")}</div><button class="linkbtn" id="why-cheap">Почему так дёшево?</button>${promoHtml()}<div class="row" style="margin-top:14px"><a class="btn ghost small" href="${linkPv("prep")}" style="text-decoration:none">Уроки программы</a>${x.buy?`<a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить${s?" за "+s.p+" ₽":""}</a>`:""}</div></section>`+cheapModal()}
+function aiView(){const A=DATA.ai||[];return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">ИИ куратор</h1><p class="hint">Выберите вопрос, ответ откроется сразу.</p><div class="list">${A.map((q,i)=>`<div class="card faq" data-ci="${i}"><b>${esc(q.q)}</b><p>${esc(q.a)}</p></div>`).join("")}</div>`}
+const CUR_ON=()=>/^(да|yes)$/i.test(String(SETTINGS.curator||"").trim());
+function curqView(){return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">Личный куратор</h1><section class="card"><p style="margin:0 0 12px">Личный куратор не входит в ваш тариф. Оставьте заявку, и Лена расскажет, как его подключить.</p><a class="btn" href="${esc(bot("k_"+DATA.course))}" target="_blank" rel="noopener" style="text-decoration:none">Оставить заявку</a></section>`}
 /* Кнопки внизу кабинета: без ссылки в «Настройках» ведут в бота, он передаёт сообщение Лене */
 function footBtns(){
-  return `<section class="footbtns"><button class="btn ghost" id="go-quiz" style="background:#FBF1D3;border-color:#EFDDA4;color:#7A5B12">📋 Анкета прогресса</button><a class="btn" href="${esc(SETTINGS.curator||bot("q_"+DATA.course))}" target="_blank" rel="noopener">Вопрос куратору</a><a class="btn ghost" href="${esc(SETTINGS.consult||bot("k_"+DATA.course))}" target="_blank" rel="noopener">Заявка на консультацию</a></section>`}
+  const cur=CUR_ON()?`<a class="btn" href="${esc(bot("q_"+DATA.course))}" target="_blank" rel="noopener">Вопрос личному куратору</a>`:/^https?:/.test(SETTINGS.curator||"")?`<a class="btn" href="${esc(SETTINGS.curator)}" target="_blank" rel="noopener">Вопрос личному куратору</a>`:`<button class="btn" id="go-curq">Вопрос личному куратору<span class="fsub">если входит в Ваш тариф</span></button>`;
+  return `<section class="footbtns">${(DATA.ai||[]).length?`<button class="btn" id="go-ai">🤖 Задать вопрос ИИ куратору</button>`:""}${cur}<a class="btn ghost" href="${esc(SETTINGS.consult||bot("k_"+DATA.course))}" target="_blank" rel="noopener">Записаться на консультацию к Лене</a><button class="btn ghost" id="go-quiz" style="background:#FBF1D3;border-color:#EFDDA4;color:#7A5B12">📋 Анкета прогресса</button></section>`}
 /* Анкета прогресса: вопросы с листа «Анкета», ответы сохраняются на сервере, сравнение «первый раз → последний» */
 let QZ=null, qmode="view", qd={}, qbusy=false;
 const fdq=s=>{const p=String(s).split("-");return +p[2]+"."+p[1]+"."+p[0]};
@@ -598,7 +634,7 @@ function materialsView(){
   return `<h1 style="font-size:24px">Материалы</h1><p class="empty" style="margin:0">Всё, что можно скачать, в одном месте.</p><div class="list">`+
   MATS.map(m=>`<a class="mat" ${m[2]?`href="${esc(m[2])}" target="_blank" rel="noopener"`:""}><span class="ic">PDF</span><span>${esc(m[0])}<em>${esc(m[1])}${m[2]?"":" · ссылку добавит Лена"}</em></span></a>`).join("")+`</div>`;
 }
-function curatorView(){return `<h1 style="font-size:24px">Куратор</h1><section class="card"><p style="margin:0 0 12px">Вопрос по технике или самочувствию? Напишите, ответим в течение дня.</p></section>${footBtns()}`}
+function curatorView(){return `<h1 style="font-size:24px">Куратор</h1>${footBtns()}`}
 function moreView(){return `<h1 style="font-size:24px">Ещё</h1><section class="card"><p style="margin:0 0 6px"><b>Ваш прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на вашем телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}${footBtns()}`}
 
 let tab="lessons";
@@ -619,6 +655,7 @@ function render(html){const y=window.scrollY;view.innerHTML=html;window.scrollTo
 function show(t){tab=t;curL=0;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
   if(t==="diary")return Diary.show();
   if(t==="quiz")return render(quizView());
+  if(t==="habchart")return render(habChartView());if(t==="presale")return render(presaleView());if(t==="ai")return render(aiView());if(t==="curq")return render(curqView());
   render(t==="lessons"?lessonsView():topbar()+(t==="materials"?materialsView():t==="curator"?curatorView():moreView()))}
 document.addEventListener("click",e=>{
   const a=e.target.closest("a[href^='https://t.me/']");
@@ -643,10 +680,19 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#q-cancel")){qmode="view";return render(quizView())}
   const qp=e.target.closest("[data-qp]"); if(qp){const y=window.scrollY;qd[qp.dataset.qp]=qd[qp.dataset.qp]===+qp.dataset.v?undefined:+qp.dataset.v;render(quizView());window.scrollTo(0,y);return}
   if(e.target.closest("#q-save")&&!qbusy){qbusy=true;render(quizView());Diary.api("quizsave",{a:qd}).then(d=>{qbusy=false;if(d.error){render(quizView());return}QZ=d;qmode="view";render(quizView())}).catch(()=>{qbusy=false;render(quizView())});return}
+  const hx=e.target.closest("[data-hdel]"); if(hx){HMY=HMY.filter(y=>y!==hx.dataset.hdel);hmsave();return rerenderHabits()}
+  if(e.target.closest("#h-add")){const i=document.getElementById("h-new"),x=(i&&i.value||"").trim();if(x&&!HAB.includes(x)&&HAB.length<10){HMY.push(x);hmsave();rerenderHabits()}return}
+  if(e.target.closest("#h-chart")) return show("habchart");
+  if(e.target.closest("#go-presale")) return show("presale");
+  if(e.target.closest("#go-ai")) return show("ai");
+  if(e.target.closest("#go-curq")) return show("curq");
+  if(e.target.closest("#why-cheap")){const m=document.getElementById("cheap-modal");if(m)m.classList.add("on");return}
+  const mc=e.target.closest("[data-mclose]"); if(mc&&(e.target===mc||mc.tagName==="BUTTON")){mc.closest(".modal").classList.remove("on");return}
   const hd=e.target.closest("[data-hday]"); if(hd){hday=hd.dataset.hday;return rerenderHabits()}
   const hb=e.target.closest("[data-habit]"); if(hb){const x=HAB[+hb.dataset.habit],a=(HD[hday]||[]).filter(y=>HAB.includes(y));HD[hday]=a.includes(x)?a.filter(y=>y!==x):a.concat(x);hsave();return rerenderHabits()}
   if(tab==="diary") Diary.click(e);
 });
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="h-new"){e.preventDefault();const b=document.getElementById("h-add");if(b)b.click()}});
 document.addEventListener("input",e=>{if(tab==="diary")Diary.input(e);const q=e.target.dataset&&e.target.dataset.qa;if(q)qd[q]=e.target.value.trim()});
 Diary.init(DATA,{render,esc,view});
 if(PV&&QS.get("first")){const f=L.find(l=>l.n>=1&&!l.locked)||L[0];tab="lessons";curL=f.n;render(lessonView(f.n))}else show(QS.get("tab")==="diary"?"diary":"lessons");
