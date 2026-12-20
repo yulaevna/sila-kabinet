@@ -189,7 +189,7 @@ body.pv nav{display:none}
 .shop h2{font-size:20px;margin:8px 2px 0}.shop>p{margin:0 2px;color:var(--muted);font-size:14px}
 .pitem{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
 .pitem b{font-size:16px;line-height:1.3}.pitem small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
-.pitem .lock{font-size:12px;color:#7A3E38;font-weight:700}
+.pitem .lock{font-size:12px;color:#7A3E38;font-weight:700} .pitem .price,.citem small.price{font-size:14px;color:var(--ink);font-weight:700}
 .pitem .row{justify-content:flex-start;gap:8px;flex-wrap:wrap}
 .nextc{background:#FBF1D3;border:1px solid #EFDDA4;display:flex;flex-direction:column;gap:6px}
 .nextc h3{font-size:18px}
@@ -255,7 +255,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1220h";
+const VER="1220i";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -491,7 +491,7 @@ function newsCard(){if(!SETTINGS.news)return "";
 function shopView(){
   const it=x=>{const hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c)&&!!x.buy;
     if(!hasL) return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.sub||"")}</small></b><span class="lock">Скоро старт</span><div class="row"><a class="btn ghost small" href="${bot("w_"+x.c)}" target="_blank" rel="noopener" style="text-decoration:none">Сообщить о старте</a></div></div>`;
-    return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small></b>${zb(x.c)}<span class="lock">🔒 Откроется после покупки</span><div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Программа</a><a class="btn ghost small" href="${linkPv(x.c,1)}" style="text-decoration:none">Первые уроки</a>${x.buy?`<a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a>`:""}</div></div>`};
+    return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small></b>${zb(x.c)}<span class="lock">🔒 Откроется после покупки</span>${x.price?`<span class="price">Цена: ${esc(x.price)}</span>`:""}<div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Программа</a><a class="btn ghost small" href="${linkPv(x.c,1)}" style="text-decoration:none">Первые уроки</a>${x.buy?`<a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a>`:""}</div></div>`};
   const g=(t,xs)=>xs.length?`<h2>${t}</h2>`+xs.map(it).join(""):"";
   return `<section class="shop" style="display:flex;flex-direction:column;gap:10px">${g("Курсы Лены",CAT.filter(x=>x.group==="Сила"))}${g("Мини-курсы",zsort(CAT.filter(x=>x.group!=="Сила")))}</section>`;
 }
@@ -536,7 +536,7 @@ function citem(x){
   const own=x.c===ME_C||OWN[x.c], hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c);
   if(own) return `<div class="citem own" data-ci><b>${esc(x.name)}<small>Ваш курс</small></b><div class="cacts"><a href="${linkOwn(x.c)}">Перейти в курс</a></div></div>`;
   if(!hasL) return `<div class="citem soon" data-ci><b>${esc(x.name)}<small>Скоро старт</small></b><div class="cacts"><a href="${bot("w_"+x.c)}" target="_blank" rel="noopener">Сообщить о старте</a></div></div>`;
-  return `<div class="citem buy" data-ci><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small>${zb(x.c)}</b><div class="cacts"><a href="${linkPv(x.c)}">Посмотреть программу</a><a href="${linkPv(x.c,1)}">Первые уроки</a></div></div>`;
+  return `<div class="citem buy" data-ci><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small>${x.price?`<small class="price">Цена: ${esc(x.price)}</small>`:""}${zb(x.c)}</b><div class="cacts"><a href="${linkPv(x.c)}">Посмотреть программу</a><a href="${linkPv(x.c,1)}">Первые уроки</a></div></div>`;
 }
 function cpanel(){
   const rest=CAT.filter(x=>x.c!==DATA.course), own=x=>x.c===ME_C||OWN[x.c];
