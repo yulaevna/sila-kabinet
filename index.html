@@ -237,7 +237,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1220b";
+const VER="1220c";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -440,7 +440,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const nextLesson=()=>L.find(l=>!done.has(l.n)&&!l.locked);
 /* 20.12 Лена: уроки по порядку (следующий после «Пройдено») + согласие с офертой перед первым уроком */
 const gate=l=>!PV&&!l.locked&&L.slice(0,L.indexOf(l)).some(x=>!x.locked&&!done.has(x.n));
-const OF_ON=false, OFK="lk_oferta", ofOk=()=>{try{return !!localStorage.getItem(OFK)}catch(e){return true}};
+const OF_ON=true, OFK="lk_oferta", ofOk=()=>{try{return !!localStorage.getItem(OFK)}catch(e){return true}};
 const OFURL=()=>SETTINGS.oferta||"oferta.html";
 function ofertaView(n){return `<button class="back" id="back">‹ Все уроки</button><section class="card"><span class="eyebrow">Перед первым уроком</span><h2>Договор оферты</h2><p>Вам сразу открыт доступ ко всем урокам курса. Проходите их по порядку и под каждым нажимайте «Принимаю»: так вы подтверждаете, что тема вами изучена.</p><p>Открывая первый урок, вы принимаете <a href="${esc(OFURL())}" target="_blank" rel="noopener" style="color:var(--sage);font-weight:700">договор оферты</a>.</p><div class="row"><span></span><button class="btn" id="ok-oferta" data-n="${n}">Принимаю</button></div></section>`}
 const modName=m=>DATA.unit==="week"?"Неделя "+m:DATA.unit==="part"?"Раздел "+m:"День "+m;
