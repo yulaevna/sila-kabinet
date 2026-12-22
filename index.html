@@ -208,7 +208,7 @@ body.pv nav{display:none}
 .navar button{appearance:none;font:inherit;font-size:14px;font-weight:700;color:var(--sage);background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer;min-height:40px}
 .navar button:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
-.tcard h2{font-size:20px}
+.tcard h2{font-size:20px} .news .nhead{display:flex;justify-content:space-between;align-items:center;gap:8px} .ncnt{font-size:12px;color:var(--muted)} .news p{margin:8px 0 0} .nacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px} .nbtn{appearance:none;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--sage);border-radius:99px;padding:7px 12px;cursor:pointer} .nbtn.on{background:#FBF1D3;border-color:#EFDDA4;color:#7A5B12} .nbtn.nmute{color:var(--muted)} .favlink{appearance:none;display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;text-align:left} .favlink span{color:var(--muted);font-size:14px} .fblink{appearance:none;background:none;border:0;font:inherit;font-size:14px;color:var(--sage);font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0;align-self:center} .fbcard{display:flex;flex-direction:column;gap:12px} .fbcard textarea{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;color:var(--ink);resize:vertical;min-height:120px} .mbox{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#FAF7F2;display:flex;flex-direction:column;gap:6px} .mbox.warn{background:#FBE3DF;border-color:#F0C6BF} .mlab{font-size:12px;color:var(--muted)} .maddr{font-size:15px;word-break:break-all} .mwarn{margin:0;font-size:14px;color:#8A4A36} .mrow{display:flex;gap:8px;flex-wrap:wrap} .mform{display:flex;gap:8px}.mform[hidden]{display:none} .mform input{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;color:var(--ink)} .mmsg{margin:0;font-size:13px;color:var(--sage);font-weight:700} .mmsg:empty{display:none}
 .tcard .row{margin-top:14px}.news a{display:inline-block;margin-top:12px}
 .hfoot{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .hadd{display:flex;gap:8px}.hadd input{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;color:var(--ink)}
@@ -255,7 +255,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1220i";
+const VER="1220j";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -471,10 +471,16 @@ const zOf=c=>{if(!TS||!TS.done||!TS.zones)return null;const z=TS.zones.find(x=>x
 const zr=c=>({red:0,yellow:1,green:2})[zOf(c)]??3;
 const zsort=xs=>xs.slice().sort((a,b)=>zr(a.c)-zr(b.c));
 const zb=c=>{const z=zOf(c);if(!z)return "";const t=z==="red"?"Рекомендую вам: ":z==="yellow"?"Стоит подтянуть: ":"";return `<span class="zb" style="background:${ZBG[z]};color:${ZT[z]}"><i class="zdot" style="background:${ZC[z]};flex-basis:8px;height:8px"></i>${t}${ZN[z]} по тесту</span>`};
+function mailFix(m){m=String(m||"").trim().toLowerCase();const at=m.lastIndexOf("@");if(at<1)return "";const d=m.slice(at+1),u=m.slice(0,at);
+  const F={"mai.ru":"mail.ru","mial.ru":"mail.ru","mall.ru":"mail.ru","maill.ru":"mail.ru","mail.r":"mail.ru","mail.ry":"mail.ru","mail.tu":"mail.ru","mail.com.ru":"mail.ru","gmai.com":"gmail.com","gmial.com":"gmail.com","gmal.com":"gmail.com","gmaill.com":"gmail.com","gmail.co":"gmail.com","gmail.cm":"gmail.com","gmail.con":"gmail.com","gmail.ru":"gmail.com","gamil.com":"gmail.com","yande.ru":"yandex.ru","yandx.ru":"yandex.ru","yadex.ru":"yandex.ru","yandex.r":"yandex.ru","yandex.ry":"yandex.ru","ya.r":"ya.ru","inbox.r":"inbox.ru","inbx.ru":"inbox.ru","bk.r":"bk.ru","list.r":"list.ru","rambler.r":"rambler.ru","ramble.ru":"rambler.ru","iclod.com":"icloud.com","icloud.co":"icloud.com","icould.com":"icloud.com","icloud.ru":"icloud.com","hotmai.com":"hotmail.com","hotmail.co":"hotmail.com","outlok.com":"outlook.com","outlook.co":"outlook.com"};
+  return F[d]?u+"@"+F[d]:""}
+const mailOk=m=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(m||"").trim());
+function mailBox(){if(!TS||!TS.mail)return "";const sug=mailFix(TS.mail),bad=!mailOk(TS.mail);
+  return `<div class="mbox${sug||bad?" warn":""}"><span class="mlab">Результаты теста приходят на почту</span><b class="maddr">${esc(TS.mail)}</b>${sug?`<p class="mwarn">Похоже на опечатку. Может быть, <b>${esc(sug)}</b>?</p>`:bad?`<p class="mwarn">В адресе ошибка, письмо не дойдёт. Исправьте, пожалуйста.</p>`:""}<div class="mrow">${sug?`<button class="btn small" id="m-sug" data-m="${esc(sug)}">Да, исправить</button>`:""}<button class="btn ghost small" id="m-edit">${sug||bad?"Ввести другую":"Исправить почту"}</button></div><div class="mform" id="m-form" hidden><input id="m-new" type="email" inputmode="email" autocomplete="email" value="${esc(sug||TS.mail)}"><button class="btn small" id="m-save">Сохранить</button></div><p class="mmsg" id="m-msg"></p></div>`}
 function testCard(){if(!TS||!TS.link)return "";
-  if(!TS.done) return `<section class="card tcard" style="background:#FBF1D3;border-color:#EFDDA4"><span class="eyebrow" style="color:#7A5B12">Самодиагностика · бесплатно</span><h2>Пройдите тест</h2><p>${TS.wait?"Ответы получены, результат появится здесь через пару минут. Нажмите «Обновить».":"Проверка готовности тела к силовым тренировкам. 12 сфер здоровья. Результат появится прямо здесь, а нужные вам курсы подсветятся цветом."}</p><div class="row"><a class="btn small" href="${esc(TS.link)}" target="_blank" rel="noopener" style="text-decoration:none">Пройти тест</a><button class="btn ghost small" id="t-reload">Я прошла, обновить</button></div></section>`;
+  if(!TS.done) return `<section class="card tcard" style="background:#FBF1D3;border-color:#EFDDA4"><span class="eyebrow" style="color:#7A5B12">Самодиагностика · бесплатно</span><h2>Пройдите тест</h2><p>${TS.wait?"Ответы получены, результат появится здесь через пару минут. Нажмите «Обновить».":"Проверка готовности тела к силовым тренировкам. 12 сфер здоровья. Результат появится прямо здесь, а нужные вам курсы подсветятся цветом."}</p>${mailBox()}<div class="row"><a class="btn small" href="${esc(TS.link)}" target="_blank" rel="noopener" style="text-decoration:none">Пройти тест</a><button class="btn ghost small" id="t-reload">Я прошла, обновить</button></div></section>`;
   const rows=(TS.zones||[]).slice().sort((a,b)=>({red:0,yellow:1,green:2}[a.zone])-({red:0,yellow:1,green:2}[b.zone])).map(z=>`<div class="zrow"><i class="zdot" style="background:${ZC[z.zone]||"#ccc"}"></i><b>${esc(z.name)}</b><span>${esc(z.pct||"")}</span></div>`).join("");
-  return `<section class="card tcard"><span class="eyebrow">Мой тест${TS.date?" · "+esc(String(TS.date).replace(/^(\d{4})-(\d\d)-(\d\d)$/,"$3.$2.$1")):""}</span><h2>${esc(TS.verdict||"Результаты теста")}</h2>${TS.total?`<p>Общий результат: ${esc(TS.total)}</p>`:""}<div>${rows}</div><div class="zleg"><span><span style="color:${ZC.red}">● красная</span> = начать с этого</span><span><span style="color:#B08A2E">● жёлтая</span> = подтянуть</span><span><span style="color:${ZC.green}">● зелёная</span> = всё хорошо</span></div>${(TS.hist||[]).length>1?`<button class="btn ghost small" id="go-thist" style="margin:12px 0 10px">📈 История результатов</button><br>`:""}<a href="${esc(TS.link)}" target="_blank" rel="noopener" style="color:var(--sage);font-weight:700">Пройти тест заново ›</a></section>`}
+  return `<section class="card tcard"><span class="eyebrow">Мой тест${TS.date?" · "+esc(String(TS.date).replace(/^(\d{4})-(\d\d)-(\d\d)$/,"$3.$2.$1")):""}</span><h2>${esc(TS.verdict||"Результаты теста")}</h2>${TS.total?`<p>Общий результат: ${esc(TS.total)}</p>`:""}<div>${rows}</div><div class="zleg"><span><span style="color:${ZC.red}">● красная</span> = начать с этого</span><span><span style="color:#B08A2E">● жёлтая</span> = подтянуть</span><span><span style="color:${ZC.green}">● зелёная</span> = всё хорошо</span></div>${mailBox()}${(TS.hist||[]).length>1?`<button class="btn ghost small" id="go-thist" style="margin:12px 0 10px">📈 История результатов</button><br>`:""}<a href="${esc(TS.link)}" target="_blank" rel="noopener" style="color:var(--sage);font-weight:700">Пройти тест заново ›</a></section>`}
 function testHistView(){const H=(TS&&TS.hist)||[];if(!H.length)return `<button class="back" id="back">‹ Назад</button><p class="empty">Пока нет результатов.</p>`;
   const f=H[0],l=H[H.length-1],fd=d=>esc(String(d).replace(/^(\d{4})-(\d\d)-(\d\d)$/,"$3.$2.$1"));
   const cell=z=>z?`<td><span class="hcell" style="background:${ZBG[z.zone]||"#EEE"};color:${ZT[z.zone]||"inherit"}">${esc(z.pct||"—")}</span></td>`:"<td>—</td>";
@@ -485,7 +491,17 @@ function testHistView(){const H=(TS&&TS.hist)||[];if(!H.length)return `<button c
   <section class="card"><table class="htab"><thead><tr><th></th><th>${fd(f.date)}<small>первый</small></th><th>${fd(l.date)}<small>последний</small></th></tr></thead><tbody>${rows}</tbody></table></section>
   ${H.length>2?`<section class="card"><span class="eyebrow">Все прохождения</span><div class="hall">${all}</div></section>`:""}`}
 
-function newsCard(){if(!SETTINGS.news)return "";
+/* Окно новостей (Лена 22.12): новости с листа «Новости»; «В избранное», «Следующая» (покажется позже снова), «Больше не показывать». Отметки хранятся на телефоне */
+const NEWS=(Array.isArray(DATA.news)&&DATA.news.length?DATA.news:(SETTINGS.news?[{id:"s1",date:SETTINGS.newsDate||"",text:SETTINGS.news,url:SETTINGS.newsUrl||""}]:[])).map(n=>Object.assign({},n,{id:String(n.id||n.text)}));
+const NK="lk_news";let NS={fav:{},hide:[],skip:{}};try{const x=JSON.parse(localStorage.getItem(NK)||"null");if(x)NS=Object.assign(NS,x)}catch(e){}
+const nsave=()=>{try{localStorage.setItem(NK,JSON.stringify(NS))}catch(e){}};
+const newsQ=()=>{const v=NEWS.filter(n=>!NS.hide.includes(n.id));return v.filter(n=>!NS.skip[n.id]).concat(v.filter(n=>NS.skip[n.id]).sort((a,b)=>NS.skip[a.id]-NS.skip[b.id]))};
+function newsCard(){const q=newsQ();if(!q.length)return "";const n=q[0],fav=!!NS.fav[n.id];
+  return `<section class="card news" id="newsbox"><div class="nhead"><span class="eyebrow">🔔 Новости${n.date?" · "+esc(n.date):""}</span>${q.length>1?`<span class="ncnt">ещё ${q.length-1}</span>`:""}</div><p>${esc(n.text)}</p>${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">Смотреть ›</a>`:""}<div class="nacts"><button class="nbtn${fav?" on":""}" data-nfav="${esc(n.id)}">${fav?"★ В избранном":"☆ В избранное"}</button>${q.length>1?`<button class="nbtn" data-nnext="${esc(n.id)}">Следующая ›</button>`:""}<button class="nbtn nmute" data-nhide="${esc(n.id)}">Больше не показывать</button></div></section>`}
+function favView(){const F=Object.values(NS.fav).sort((a,b)=>(b.t||0)-(a.t||0));
+  return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">⭐ Избранные новости</h1>${F.length?F.map(n=>`<section class="card news"><span class="eyebrow">${esc(n.date||"")}</span><p>${esc(n.text)}</p>${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">Смотреть ›</a>`:""}<div class="nacts"><button class="nbtn" data-nunfav="${esc(n.id)}">Убрать из избранного</button></div></section>`).join(""):`<p class="empty">Здесь будут новости, которые вы отметите звёздочкой.</p>`}`}
+function rerenderNews(){const b=document.getElementById("newsbox"),h=newsCard();if(b){if(h)b.outerHTML=h;else b.remove()}}
+function newsCardOld(){if(!SETTINGS.news)return "";
   return `<section class="card news"><span class="eyebrow">🔔 Новое${SETTINGS.newsDate?" · "+esc(SETTINGS.newsDate):""}</span><p>${esc(SETTINGS.news)}</p>${SETTINGS.newsUrl?`<a href="${esc(SETTINGS.newsUrl)}" target="_blank" rel="noopener">Смотреть ›</a>`:""}</section>`}
 /* Бесплатный кабинет: открытые материалы + все курсы Лены с замком */
 function shopView(){
@@ -497,7 +513,7 @@ function shopView(){
 }
 function lessonsView(){
   const nx=nextLesson(), pct=Math.round(done.size/L.length*100);
-  let h=topbar()+(PV?pvTop():"")+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p>
+  let h=topbar()+(PV?pvTop():newsCard())+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p>
   <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div>${done.size} из ${L.length}</div></section>`;
   if(FREE)h=topbar()+newsCard()+presaleCard()+testCard()+`<section class="card hello"><span class="eyebrow">${esc(SETTINGS.subtitle)}</span><p>${esc(SETTINGS.hello)}</p></section>`;
   if(!PV&&!FREE)h+=testCard();
@@ -591,11 +607,12 @@ function presaleView(){const s=psNow(),x=CAT.find(c=>c.c==="prep")||{},R=[["До
   return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">Сила.Подготовка</h1><section class="card presale"><span class="eyebrow">Предпродажа · запуск 15 января</span><p>7 дней подготовки тела к силовым тренировкам. Каждый день 5–7 минут: урок из сфер здоровья (дыхание, осанка, баланс, тазовое дно и другие). На шестой день первая силовая тренировка дома. На седьмой день вы узнаёте, с чего продолжать. Доступ к урокам 1 месяц.</p><div class="ladder">${R.map((r,i)=>`<div class="${s&&i===s.i?"now":(!s||i<s.i)&&i<2?"past":""}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")}</div><button class="linkbtn" id="why-cheap">Почему так дёшево?</button>${promoHtml()}<div class="row" style="margin-top:14px"><a class="btn ghost small" href="${linkPv("prep")}" style="text-decoration:none">Уроки программы</a>${x.buy?`<a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить${s?" за "+s.p+" ₽":""}</a>`:""}</div></section>`+cheapModal()}
 function aiView(){const A=DATA.ai||[];return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">ИИ куратор</h1><p class="hint">Выберите вопрос, ответ откроется сразу.</p><div class="list">${A.map((q,i)=>`<div class="card faq" data-ci="${i}"><b>${esc(q.q)}</b><p>${esc(q.a)}</p></div>`).join("")}</div>`}
 const CUR_ON=()=>/^(да|yes)$/i.test(String(SETTINGS.curator||"").trim());
+function fbView(){return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">Вопрос по личному кабинету</h1><section class="card fbcard"><p style="margin:0 0 12px">Напишите в свободной форме, если есть вопросы по личному кабинету или хотите предложить что-то.</p><textarea id="fb-text" rows="6" maxlength="3000" placeholder="Ваше сообщение"></textarea><button class="btn" id="fb-send">Отправить</button><p class="mmsg" id="fb-msg"></p></section>`}
 function curqView(){return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">Личный куратор</h1><section class="card"><p style="margin:0 0 12px">Личный куратор не входит в ваш тариф. Оставьте заявку, и Лена расскажет, как его подключить.</p><a class="btn" href="${esc(bot("k_"+DATA.course))}" target="_blank" rel="noopener" style="text-decoration:none">Оставить заявку</a></section>`}
 /* Кнопки внизу кабинета: без ссылки в «Настройках» ведут в бота, он передаёт сообщение Лене */
 function footBtns(){
   const cur=CUR_ON()?`<a class="btn" href="${esc(bot("q_"+DATA.course))}" target="_blank" rel="noopener">Вопрос личному куратору</a>`:/^https?:/.test(SETTINGS.curator||"")?`<a class="btn" href="${esc(SETTINGS.curator)}" target="_blank" rel="noopener">Вопрос личному куратору</a>`:`<button class="btn" id="go-curq">Вопрос личному куратору<span class="fsub">если входит в Ваш тариф</span></button>`;
-  return `<section class="footbtns">${(DATA.ai||[]).length?`<button class="btn" id="go-ai">🤖 Задать вопрос ИИ куратору</button>`:""}${cur}<a class="btn ghost" href="${esc(SETTINGS.consult||bot("k_"+DATA.course))}" target="_blank" rel="noopener">Записаться на консультацию к Лене</a>${FREE?"":`<button class="btn ghost" id="go-quiz" style="background:#FBF1D3;border-color:#EFDDA4;color:#7A5B12">📋 Анкета прогресса</button>`}</section>`}
+  return `<section class="footbtns">${(DATA.ai||[]).length?`<button class="btn" id="go-ai">🤖 Задать вопрос ИИ куратору</button>`:""}${cur}<a class="btn ghost" href="${esc(SETTINGS.consult||bot("k_"+DATA.course))}" target="_blank" rel="noopener">Записаться на консультацию к Лене</a>${FREE?"":`<button class="btn ghost" id="go-quiz" style="background:#FBF1D3;border-color:#EFDDA4;color:#7A5B12">📋 Анкета прогресса</button>`}<button class="fblink" id="go-fb">Если что-то непонятно в личном кабинете ›</button></section>`}
 /* Анкета прогресса: вопросы с листа «Анкета», ответы сохраняются на сервере, сравнение «первый раз → последний» */
 let QZ=null, qmode="view", qd={}, qbusy=false;
 const fdq=s=>{const p=String(s).split("-");return +p[2]+"."+p[1]+"."+p[0]};
@@ -623,7 +640,7 @@ function quizView(){
   }
   return h;
 }
-function offerCard(){return `<section class="card offer"><span class="eyebrow" style="color:inherit;opacity:.8">Вы прошли курс</span><h2>Следующий шаг: «${esc(SETTINGS.offerTitle)}»</h2><p>${esc(SETTINGS.offerText||"")}</p><div class="row" style="margin-top:12px"><span></span>${SETTINGS.offerUrl?`<a class="btn" href="${esc(SETTINGS.offerUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Узнать подробнее</a>`:""}</div></section>`}
+function offerCard(){if(!SETTINGS.offerTitle)return "";return `<section class="card offer"><span class="eyebrow" style="color:inherit;opacity:.8">Вы прошли курс</span><h2>Следующий шаг: «${esc(SETTINGS.offerTitle)}»</h2><p>${esc(SETTINGS.offerText||"")}</p><div class="row" style="margin-top:12px"><span></span>${SETTINGS.offerUrl?`<a class="btn" href="${esc(SETTINGS.offerUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Узнать подробнее</a>`:""}</div></section>`}
 function lessonView(n){
   const l=L.find(x=>x.n===n), i=L.indexOf(l), nx=L[i+1];
   if(l.locked) return `<button class="back" id="back">‹ Программа курса</button><h1 style="font-size:24px">${esc(l.title)}</h1><section class="pvbar"><p>🔒 Этот урок откроется после покупки курса «${esc(curName())}».</p><div class="row"><span></span>${buyBtn()}</div></section>`+pvSticky();
@@ -647,7 +664,7 @@ function materialsView(){
   MATS.map(m=>`<a class="mat" ${m[2]?`href="${esc(m[2])}" target="_blank" rel="noopener"`:""}><span class="ic">PDF</span><span>${esc(m[0])}<em>${esc(m[1])}${m[2]?"":" · ссылку добавит Лена"}</em></span></a>`).join("")+`</div>`;
 }
 function curatorView(){return `<h1 style="font-size:24px">Куратор</h1>${footBtns()}`}
-function moreView(){return `<h1 style="font-size:24px">Ещё</h1><section class="card"><p style="margin:0 0 6px"><b>Ваш прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на вашем телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}${footBtns()}`}
+function moreView(){return `<h1 style="font-size:24px">Ещё</h1><button class="card favlink" id="go-favs">⭐ Избранные новости<span>${Object.keys(NS.fav).length} ›</span></button><section class="card"><p style="margin:0 0 6px"><b>Ваш прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на вашем телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}${footBtns()}`}
 
 let tab="lessons";
 /* История экранов: стрелки «Назад/Вперёд», кнопка «Назад» Телеграма и кнопка «назад» телефона */
@@ -669,7 +686,7 @@ function show(t){tab=t;curL=0;document.querySelectorAll(".tab").forEach(b=>b.cla
   if(t==="diary")return Diary.show();
   if(t==="quiz")return render(quizView());
   if(t==="testhist")return render(testHistView());
-  if(t==="habchart")return render(habChartView());if(t==="presale")return render(presaleView());if(t==="ai")return render(aiView());if(t==="curq")return render(curqView());
+  if(t==="habchart")return render(habChartView());if(t==="presale")return render(presaleView());if(t==="ai")return render(aiView());if(t==="curq")return render(curqView());if(t==="fb")return render(fbView());if(t==="favs")return render(favView());
   render(t==="lessons"?lessonsView():topbar()+(t==="materials"?materialsView():t==="curator"?curatorView():moreView()))}
 document.addEventListener("click",e=>{
   const a=e.target.closest("a[href^='https://t.me/']");
@@ -687,6 +704,23 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#cbtn")){cOpen=!cOpen;const y=window.scrollY;show(tab);window.scrollTo(0,y);return}
   const ci=e.target.closest("[data-ci]"); if(ci&&!e.target.closest("a")){ci.classList.toggle("open");return}
   if(e.target.closest("#t-reload")){location.reload();return}
+  if(e.target.closest("#go-fb")) return show("fb");
+  if(e.target.closest("#go-favs")) return show("favs");
+  const nf=e.target.closest("[data-nfav]"); if(nf){const id=nf.dataset.nfav,n=NEWS.find(x=>x.id===id);if(NS.fav[id])delete NS.fav[id];else if(n)NS.fav[id]=Object.assign({t:Date.now()},n);nsave();return rerenderNews()}
+  const nn=e.target.closest("[data-nnext]"); if(nn){NS.skip[nn.dataset.nnext]=Date.now();nsave();return rerenderNews()}
+  const nh=e.target.closest("[data-nhide]"); if(nh){NS.hide.push(nh.dataset.nhide);nsave();return rerenderNews()}
+  const nu=e.target.closest("[data-nunfav]"); if(nu){delete NS.fav[nu.dataset.nunfav];nsave();return render(favView())}
+  const fbs=e.target.closest("#fb-send"); if(fbs){const tx=document.getElementById("fb-text"),out=document.getElementById("fb-msg"),v=tx.value.trim();
+    if(v.length<3){out.style.color="#8A4A36";out.textContent="Напишите, пожалуйста, ваше сообщение.";return}
+    fbs.disabled=true;out.style.color="";out.textContent="Отправляю…";
+    fetch(API,{method:"POST",body:JSON.stringify({act:"feedback",dev:DEV,c:C,t:T,init:INIT,me:(window.Diary&&Diary.tok)?Diary.tok():"",text:v})}).then(r=>r.json()).then(d=>{fbs.disabled=false;if(!d||!d.ok){out.style.color="#8A4A36";out.textContent="Не получилось отправить. Попробуйте ещё раз.";return}
+      tx.value="";out.textContent="Спасибо! Сообщение отправлено Лене."}).catch(()=>{fbs.disabled=false;out.style.color="#8A4A36";out.textContent="Нет связи. Попробуйте ещё раз."});return}
+  if(e.target.closest("#m-edit")){const f=document.getElementById("m-form");f.hidden=false;const i=document.getElementById("m-new");i.focus();i.select();return}
+  const msb=e.target.closest("#m-sug,#m-save"); if(msb){const nm=(msb.id==="m-sug"?msb.dataset.m:document.getElementById("m-new").value).trim().toLowerCase(),out=document.getElementById("m-msg");
+    if(!mailOk(nm)){out.style.color="#8A4A36";out.textContent="Проверьте адрес: в нём должна быть @ и точка, например name@mail.ru";return}
+    msb.disabled=true;out.style.color="";out.textContent="Сохраняю…";
+    fetch(API,{method:"POST",body:JSON.stringify({act:"mailfix",dev:DEV,c:C,t:T,init:INIT,me:(window.Diary&&Diary.tok)?Diary.tok():"",mail:nm})}).then(r=>r.json()).then(d=>{msb.disabled=false;if(!d||!d.ok){out.style.color="#8A4A36";out.textContent="Не получилось сохранить. Попробуйте ещё раз.";return}
+      TS.mail=nm;const box=document.querySelector(".mbox");if(box){box.outerHTML=mailBox();const o=document.getElementById("m-msg");if(o)o.textContent="Сохранено ✓ Результаты придут на "+nm}}).catch(()=>{msb.disabled=false;out.style.color="#8A4A36";out.textContent="Нет связи. Попробуйте ещё раз."});return}
   const ofb=e.target.closest("#ok-oferta"); if(ofb){try{localStorage.setItem(OFK,new Date().toISOString())}catch(e){}curL=+ofb.dataset.n;return render(lessonView(curL))}
   if(e.target.closest("#go-quiz")){qmode="view";return show("quiz")}
   if(e.target.closest("#q-login")) return show("diary");
