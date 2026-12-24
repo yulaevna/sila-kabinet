@@ -255,7 +255,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1220j";
+const VER="1224a";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -598,7 +598,7 @@ function habChartView(){const N=30,now=new Date(),ds=[...Array(N)].map((_,i)=>{c
   return `<button class="back" id="back">‹ Назад</button><h1 style="font-size:24px">Мои привычки</h1><p class="hint">Последние 30 дней. Каждый квадратик = один день, зелёный = привычка выполнена.</p><section class="card" style="display:flex;flex-direction:column;gap:18px">${rows}</section>`}
 /* Предпродажа Сила.Подготовка: цена сама меняется по датам, после 14.01 блок пропадает */
 const PROMO=[]; /* промокоды: ["КОД","что даёт"] */
-function psNow(){const t=dkey(new Date());if(t<="2026-12-31")return{i:0,p:1500,w:"До 31 декабря"};if(t<="2027-01-14")return{i:1,p:2500,w:"С 1 по 14 января"};return null}
+function psNow(){return null; /* 24.12 Лена: предпродажа 1500/2500 убрана, Подготовка 5000 ₽ */ const t=dkey(new Date());if(t<="2026-12-31")return{i:0,p:1500,w:"До 31 декабря"};if(t<="2027-01-14")return{i:1,p:2500,w:"С 1 по 14 января"};return null}
 const promoHtml=()=>PROMO.length?`<div class="promo">Промокоды: ${PROMO.map(x=>`<b>${esc(x[0])}</b> ${esc(x[1]||"")}`).join(" · ")}</div>`:"";
 const cheapModal=()=>`<div class="modal" id="cheap-modal" data-mclose><section class="card"><h2>Почему так дёшево?</h2><p style="margin:0">Это первый поток моей первой программы по силовым. Правило простое: кто быстрее решает, тот меньше платит.</p><button class="btn" data-mclose>Понятно</button></section></div>`;
 function presaleCard(){const s=psNow(),x=CAT.find(c=>c.c==="prep");if(!s||!x||!x.buy||OWN.prep)return "";
