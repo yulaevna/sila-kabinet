@@ -235,6 +235,7 @@ body.pv nav{display:none}
 .zdot{flex:0 0 12px;height:12px;border-radius:50%}
 .zb{display:inline-flex;align-self:flex-start;width:fit-content;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;margin-top:4px}
 .zleg{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+ .stw{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#3F6B2C;margin:6px 0 2px} .citem .stw{margin:4px 0 0} .bwrap{display:inline-flex;flex-direction:column;align-items:flex-end;gap:2px} .bwrap .stw{margin:0}
 </style>
 
 </head><body>
@@ -255,7 +256,7 @@ const API="https://script.google.com/macros/s/AKfycbzsVDfXRs7kdqRjCSyZv0FQA3zk00
 const TW=window.Telegram&&Telegram.WebApp, INIT=(TW&&TW.initData)||"", SP=(TW&&TW.initDataUnsafe&&TW.initDataUnsafe.start_param)||"";
 const QS=new URLSearchParams(location.search), C=QS.get("c")||SP||"", T=QS.get("t")||"";
 /* Телеграм любит показывать старую сохранённую страницу: если на сайте уже новая, перезагружаемся */
-const VER="1225b";
+const VER="1226c";
 const DEV=(()=>{try{let d=localStorage.getItem("lk_dev")||"";if(!/^[a-z0-9]{12}$/.test(d)){d="";const a="abcdefghijklmnopqrstuvwxyz0123456789";for(let i=0;i<12;i++)d+=a[Math.floor(Math.random()*36)];localStorage.setItem("lk_dev",d)}return d}catch(e){return ""}})();
 fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(x=>{const m=x.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&QS.get("v")!==m[1]){const q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q+location.hash)}}).catch(()=>{});
 </script>
@@ -507,10 +508,14 @@ function rerenderNews(){const b=document.getElementById("newsbox"),h=newsCard();
 function newsCardOld(){if(!SETTINGS.news)return "";
   return `<section class="card news"><span class="eyebrow">🔔 Новое${SETTINGS.newsDate?" · "+esc(SETTINGS.newsDate):""}</span><p>${esc(SETTINGS.news)}</p>${SETTINGS.newsUrl?`<a href="${esc(SETTINGS.newsUrl)}" target="_blank" rel="noopener">Смотреть ›</a>`:""}</section>`}
 /* Бесплатный кабинет: открытые материалы + все курсы Лены с замком */
+/* Отложенный старт (Лена 26.12): строка «Начало …» другим шрифтом перед кнопкой покупки */
+const STW={prep:"Запуск программы: 15 января 2027",start:"Запуск программы: 1 февраля 2027",guide:"Начало 5 января 2027"};
+const GOPEN=Date.UTC(2027,0,4,23,0); // гайд открывается купившим 5 января (по Мадриду)
+const stw=c=>STW[c]?`<span class="stw">${STW[c]}</span>`:"";
 function shopView(){
   const it=x=>{if(x.c==="guide")return gItem(x,1);const hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c)&&!!x.buy;
     if(!hasL) return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.sub||"")}</small></b><span class="lock">Скоро старт</span><div class="row"><a class="btn ghost small" href="${bot("w_"+x.c)}" target="_blank" rel="noopener" style="text-decoration:none">Сообщить о старте</a></div></div>`;
-    return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small></b>${zb(x.c)}<span class="lock">🔒 Откроется после покупки</span>${x.price?`<span class="price">Цена: ${esc(x.price)}</span>`:""}<div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Программа</a><a class="btn ghost small" href="${linkPv(x.c,1)}" style="text-decoration:none">Первые уроки</a>${x.buy?`<a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a>`:""}</div></div>`};
+    return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small></b>${zb(x.c)}<span class="lock">🔒 Откроется после покупки</span>${x.price?`<span class="price">Цена: ${esc(x.price)}</span>`:""}${x.buy?stw(x.c):""}<div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Программа</a><a class="btn ghost small" href="${linkPv(x.c,1)}" style="text-decoration:none">Первые уроки</a>${x.buy?`<a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a>`:""}</div></div>`};
   const g=(t,xs)=>xs.length?`<h2>${t}</h2>`+xs.map(it).join(""):"";
   return `<section class="shop" style="display:flex;flex-direction:column;gap:10px">${g("Курсы Лены",CAT.filter(x=>x.group==="Сила"))}${g("Мини-курсы",zsort(CAT.filter(x=>x.group!=="Сила")))}</section>`;
 }
@@ -556,7 +561,7 @@ function citem(x){
   const own=x.c===ME_C||OWN[x.c], hasL=!/^(pro3|pro6|pro12|lib)$/.test(x.c);
   if(own) return `<div class="citem own" data-ci><b>${esc(x.name)}<small>Ваш курс</small></b><div class="cacts"><a href="${linkOwn(x.c)}">Перейти в курс</a></div></div>`;
   if(!hasL) return `<div class="citem soon" data-ci><b>${esc(x.name)}<small>Скоро старт</small></b><div class="cacts"><a href="${bot("w_"+x.c)}" target="_blank" rel="noopener">Сообщить о старте</a></div></div>`;
-  return `<div class="citem buy" data-ci><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small>${x.price?`<small class="price">Цена: ${esc(x.price)}</small>`:""}${zb(x.c)}</b><div class="cacts"><a href="${linkPv(x.c)}">Посмотреть программу</a><a href="${linkPv(x.c,1)}">Первые уроки</a></div></div>`;
+  return `<div class="citem buy" data-ci><b>${esc(x.name)}<small>${esc(x.bonus||x.sub||"")}</small>${x.price?`<small class="price">Цена: ${esc(x.price)}</small>`:""}${x.buy?stw(x.c):""}${zb(x.c)}</b><div class="cacts"><a href="${linkPv(x.c)}">Посмотреть программу</a><a href="${linkPv(x.c,1)}">Первые уроки</a></div></div>`;
 }
 function cpanel(){
   const rest=CAT.filter(x=>x.c!==DATA.course), own=x=>x.c===ME_C||OWN[x.c];
@@ -564,7 +569,7 @@ function cpanel(){
   return `<div class="cpanel">${grp("Мои курсы",rest.filter(own))}${grp("Сила",rest.filter(x=>!own(x)&&x.group==="Сила"))}${grp("Мини-курсы",zsort(rest.filter(x=>!own(x)&&x.group!=="Сила")))}</div>`;
 }
 const me_=()=>CAT.find(x=>x.c===DATA.course)||{};
-function buyBtn(cls){const x=me_();return x.buy?`<a class="btn pink ${cls||""}" href="${esc(x.buy)}" target="_blank" rel="noopener">Купить курс</a>`:`<a class="btn pink ${cls||""}" href="${bot("w_"+DATA.course)}" target="_blank" rel="noopener">Хочу этот курс</a>`}
+function buyBtn(cls){const x=me_();return x.buy?`${STW[DATA.course]?`<span class="bwrap">${stw(DATA.course)}`:""}<a class="btn pink ${cls||""}" href="${esc(x.buy)}" target="_blank" rel="noopener">Купить курс</a>${STW[DATA.course]?"</span>":""}`:`<a class="btn pink ${cls||""}" href="${bot("w_"+DATA.course)}" target="_blank" rel="noopener">Хочу этот курс</a>`}
 function pvTop(){const open=L.filter(l=>!l.locked).length;
   return `<section class="pvbar"><p>Вы смотрите программу и первые уроки курса. Открыто ${open} из ${L.length}. Купите курс, чтобы открыть все уроки.</p><div class="row"><a class="back2" href="${linkOwn(ME_C)}">‹ В мой курс</a>${buyBtn()}</div></section>`}
 function pvSticky(){return PV?`<div class="pvsticky"><div class="in"><b>${esc(curName())}</b>${buyBtn()}</div></div>`:""}
@@ -574,7 +579,7 @@ function nextCard(){
   const own=c=>c===DATA.course||OWN[c], L2=["prep","start","pro3","pro6","pro12"];
   let i=-1; L2.forEach((c,k)=>{if(own(c))i=k});
   const x=CAT.find(y=>y.c===L2[i+1]); if(!x||!x.buy) return "";
-  return `<section class="card nextc"><span class="eyebrow">Что дальше</span><h3>${esc(x.name)}</h3>${x.sub?`<p>${esc(x.sub)}</p>`:""}<div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Посмотреть программу</a><a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a></div></section>`;
+  return `<section class="card nextc"><span class="eyebrow">Что дальше</span><h3>${esc(x.name)}</h3>${x.sub?`<p>${esc(x.sub)}</p>`:""}${stw(x.c)}<div class="row"><a class="btn ghost small" href="${linkPv(x.c)}" style="text-decoration:none">Посмотреть программу</a><a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a></div></section>`;
 }
 /* Трекер привычек: отметки за день, неделя полосками. Привычки задаются в «Настройках» (строка «Привычки»), отметки хранятся на телефоне */
 const HAB0=String(SETTINGS.habits||"Тренировка или урок дня; Прогулка 30 минут; Белок в каждый приём пищи; 2 литра воды; Сон 7–8 часов").split(/;|\n/).map(x=>x.trim()).filter(Boolean);
@@ -701,6 +706,7 @@ function guideView(){
   const bk=`<button class="back" id="go-more">‹ Ещё</button>`;
   if(!GD){guideLoad();return bk+`<p class="empty">Загружаю гайд…</p>`}
   if(GD.err==="net") return bk+`<p class="empty">Не получилось загрузить. Проверьте интернет и откройте ещё раз.</p>`;
+  if(GD.secs&&Date.now()<GOPEN&&!(DATA.me&&DATA.me.admin)) return bk+`<section class="card ghero"><span class="eyebrow">Гайд-навигатор «12 сфер тела»</span><h1 style="font-size:22px">Оплата получена</h1><p>Гайд откроется здесь 5 января 2027.</p></section>`;
   if(GD.err) return bk+`<section class="card"><h1 style="font-size:22px">Гайд-навигатор «12 сфер тела»</h1><p>Гайд откроется после покупки.</p><p class="empty" style="margin:8px 0 6px">Уже оплатили? Введите почту, которую указали при оплате.</p>${gMail()?`<p class="empty" style="color:#B5473A;margin:0 0 6px">Оплату с почтой ${esc(gMail())} пока не нашла. Проверьте почту или напишите мне в бот.</p>`:""}<input class="inp" id="g-mail" type="email" inputmode="email" placeholder="почта" value="${esc(gMail())}" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #E4D9CB;border-radius:12px;font:inherit;margin:0 0 8px"><div class="row"><button class="btn small" id="g-mailgo">Открыть гайд</button></div></section>`;
   const S=GD.secs.map((s,i)=>Object.assign({i},s)), first=S.findIndex(s=>s.sph), last=S.map(s=>!!s.sph).lastIndexOf(true);
   const ZO2={red:0,yellow:1,green:2}, sph=S.filter(s=>s.sph), z=s=>gZone(s);
@@ -719,8 +725,8 @@ function guideSec(i){
 }
 function guidePdf(b){b.textContent="Готовлю файл…";fetch(API,{method:"POST",body:JSON.stringify({act:"guidepdf",c:C,t:T,init:INIT,me:(DATA.me&&DATA.me.tok)||"",email:gMail()})}).then(r=>r.json()).then(d=>{if(!d.b64)throw 0;const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const url=URL.createObjectURL(new Blob([u],{type:"application/pdf"})),a=document.createElement("a");a.href=url;a.download="Гайд-навигатор 12 сфер тела.pdf";document.body.appendChild(a);a.click();a.remove();b.textContent="Скачать PDF"}).catch(()=>{b.textContent="Не получилось, попробуйте ещё раз"})}
 function gItem(x,shop){const own=gOwn();
-  if(shop) return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.sub||"")}</small></b>${own?`<div class="row"><a class="btn small" href="#" data-gguide style="text-decoration:none">Открыть гайд</a></div>`:`${x.price?`<span class="price">Цена: ${esc(x.price)}</span>`:""}${x.buy?`<div class="row"><a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a><a class="btn ghost small" href="#" data-gguide style="text-decoration:none">Уже купили? Открыть</a></div>`:`<span class="lock">Скоро</span><div class="row"><a class="btn ghost small" href="${bot("w_guide")}" target="_blank" rel="noopener" style="text-decoration:none">Сообщить о старте</a></div>`}`}</div>`;
-  return `<div class="citem ${own?"own":x.buy?"buy":"soon"}" data-ci><b>${esc(x.name)}<small>${own?"Ваш гайд":esc(x.sub||"")}</small>${!own&&x.price?`<small class="price">Цена: ${esc(x.price)}</small>`:""}</b><div class="cacts">${own?`<a href="#" data-gguide>Открыть гайд</a>`:x.buy?`<a href="${esc(x.buy)}" target="_blank" rel="noopener">Купить</a><a href="#" data-gguide>Уже купили? Открыть</a>`:`<a href="${bot("w_guide")}" target="_blank" rel="noopener">Сообщить о старте</a>`}</div></div>`}
+  if(shop) return `<div class="pitem"><b>${esc(x.name)}<small>${esc(x.sub||"")}</small></b>${own?`<div class="row"><a class="btn small" href="#" data-gguide style="text-decoration:none">Открыть гайд</a></div>`:`${x.price?`<span class="price">Цена: ${esc(x.price)}</span>`:""}${x.buy?`${stw("guide")}<div class="row"><a class="btn small" href="${esc(x.buy)}" target="_blank" rel="noopener" style="text-decoration:none">Купить</a><a class="btn ghost small" href="#" data-gguide style="text-decoration:none">Уже купили? Открыть</a></div>`:`<span class="lock">Скоро</span><div class="row"><a class="btn ghost small" href="${bot("w_guide")}" target="_blank" rel="noopener" style="text-decoration:none">Сообщить о старте</a></div>`}`}</div>`;
+  return `<div class="citem ${own?"own":x.buy?"buy":"soon"}" data-ci><b>${esc(x.name)}<small>${own?"Ваш гайд":esc(x.sub||"")}</small>${!own&&x.price?`<small class="price">Цена: ${esc(x.price)}</small>`:""}${!own&&x.buy?stw("guide"):""}</b><div class="cacts">${own?`<a href="#" data-gguide>Открыть гайд</a>`:x.buy?`<a href="${esc(x.buy)}" target="_blank" rel="noopener">Купить</a><a href="#" data-gguide>Уже купили? Открыть</a>`:`<a href="${bot("w_guide")}" target="_blank" rel="noopener">Сообщить о старте</a>`}</div></div>`}
 function moreView(){return `<h1 style="font-size:24px">Ещё</h1>${gOwn()?`<button class="card favlink" data-gguide>📗 Гайд-навигатор «12 сфер тела»<span>›</span></button>`:""}${DATA.me&&DATA.me.admin?`<button class="card favlink" id="go-tres">📋 Результаты самодиагностики<span>›</span></button>`:""}<button class="card favlink" id="go-favs">⭐ Избранные новости<span>${Object.keys(NS.fav).length} ›</span></button><section class="card"><p style="margin:0 0 6px"><b>Ваш прогресс:</b> ${done.size} из ${L.length} уроков</p><p class="empty" style="margin:0 0 14px">Отметки сохраняются на вашем телефоне.</p><button class="btn ghost" id="reset">Начать заново</button></section>${offerCard()}${footBtns()}`}
 
 let tab="lessons";
